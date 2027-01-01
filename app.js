@@ -106,16 +106,23 @@ async function pushTodayAll() {
   const cfg = store.cfg;
   if (!cfg.url) throw new Error('구글시트 연결이 안 되어 있어요');
   const att = store.todayAtt;
+  const rosterByCard = {};
+  store.roster.forEach(k => { rosterByCard[k.card] = k; });
   const rows = Object.keys(att).map(card => {
     const a = att[card];
+    const kid = rosterByCard[card];
+    const name = a.name || (kid ? kid.name : '') || card;
+    const grade = (a.grade !== undefined && a.grade !== null) ? a.grade : (kid ? kid.grade : -1);
     return {
       date: todayStr(), time: a.time || '',
-      grade: gradeLabel(a.grade), name: a.name || card,
+      grade: gradeLabel(grade), name: name,
       status: a.status, note: a.note || '', card: card
     };
   });
-  if (!rows.length) return { ok: true, added: 0, updated: 0 };
-  return apiPost({ token: cfg.token, rows: rows });
+  if (!rows.length) return { ok: true, added: 0, updated: 0, empty: true };
+  const r = await apiPost({ token: cfg.token, rows: rows });
+  if (!r || r.ok === false) throw new Error((r && r.error) || '알 수 없는 오류');
+  return r;
 }
 
 function setSyncStatus(text) { document.getElementById('syncStatus').textContent = text; }
@@ -486,7 +493,8 @@ function init() {
     try {
       const r = await pushTodayAll();
       setSyncStatus('시트 동기화 완료');
-      alert('오늘 출결을 다시 보냈어요.');
+      if (r.empty) alert('오늘 기록된 출결이 아직 없어요.');
+      else alert('오늘 출결 ' + Object.keys(store.todayAtt).length + '건을 다시 보냈어요. (새로 추가 ' + (r.added || 0) + ', 수정 ' + (r.updated || 0) + ')');
     } catch (e) {
       setSyncStatus('전송 실패');
       alert('전송 실패: ' + e.message);
