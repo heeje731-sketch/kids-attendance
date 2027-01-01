@@ -90,9 +90,9 @@ async function pullAttendanceToday() {
   refreshCounts();
 }
 
-async function pushAttendance(card, name, grade, status, note) {
+async function pushAttendance(card, name, grade, status, note, force) {
   const cfg = store.cfg;
-  const row = { date: todayStr(), time: status === '출석' ? nowTimeStr() : '', grade: gradeLabel(grade), name: name, status: status, note: note || '', card: card };
+  const row = { date: todayStr(), time: status === '출석' ? nowTimeStr() : '', grade: gradeLabel(grade), name: name, status: status, note: note || '', card: card, force: !!force };
   // 네트워크 전송 성공 여부와 상관없이, 화면 카운트·목록은 바로 반영한다
   const att = store.todayAtt;
   att[card] = { status: status, time: row.time, note: row.note, name: name, grade: grade };
@@ -116,7 +116,7 @@ async function pushTodayAll() {
     return {
       date: todayStr(), time: a.time || '',
       grade: gradeLabel(grade), name: name,
-      status: a.status, note: a.note || '', card: card
+      status: a.status, note: a.note || '', card: card, force: true
     };
   });
   if (!rows.length) return { ok: true, added: 0, updated: 0, empty: true };
@@ -307,7 +307,7 @@ function onManualClick(e) {
   const kid = store.roster.find(k => k.card === card);
   if (!kid) return;
   const status = btn.classList.contains('present') ? '출석' : '결석';
-  pushAttendance(card, kid.name, kid.grade, status, '수동 처리').catch(() => {});
+  pushAttendance(card, kid.name, kid.grade, status, '수동 처리', true).catch(() => {});
   renderManualList();
 }
 
@@ -442,7 +442,7 @@ async function maybeAutoClose() {
   const toClose = roster.filter(k => !(att[k.card] && att[k.card].status === '출석'));
   if (toClose.length) {
     for (const k of toClose) {
-      await pushAttendance(k.card, k.name, k.grade, '결석', '자동 마감(오후2시)').catch(() => {});
+      await pushAttendance(k.card, k.name, k.grade, '결석', '자동 마감(오후2시)', true).catch(() => {});
     }
   }
   localStorage.setItem(key, '1');
