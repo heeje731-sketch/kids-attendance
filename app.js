@@ -299,8 +299,9 @@ function renderNameList() {
     if (!grouped[g] || !grouped[g].length) return;
     const row = document.createElement('div');
     row.className = 'gradeGroup';
+    const cells = grouped[g].map(n => '<div class="nameCell">' + n + '</div>').join('');
     row.innerHTML = '<div class="gradeGroupLabel">' + g + ' <span class="gradeGroupCount">(' + grouped[g].length + '명)</span></div>' +
-      '<div class="gradeGroupNames">' + grouped[g].join(' &nbsp; ') + '</div>';
+      '<div class="nameGrid4">' + cells + '</div>';
     box.appendChild(row);
   });
 }
