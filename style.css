@@ -74,6 +74,11 @@ html,body{margin:0; height:100%; background:var(--cream); color:var(--text);
 .statusBtn.absent.active{ background:var(--pink); border-color:var(--pink); color:#7a1f34; }
 .emptyHint{ color:var(--sub); font-size:13px; text-align:center; padding:30px 0; }
 
+.gradeFilterRow{ display:flex; gap:6px; overflow-x:auto; padding:2px 0 6px; margin-top:4px; }
+.gradeFilterRow .chip{ flex:0 0 auto; border:1px solid var(--border); background:#fff; border-radius:999px;
+  padding:6px 14px; font-size:12px; font-weight:700; color:#8a8070; cursor:pointer; white-space:nowrap; }
+.gradeFilterRow .chip.sel{ background:#3d3530; border-color:#3d3530; color:#fff; }
+
 /* ===== 모달 공통 ===== */
 .modal{ display:none; position:fixed; inset:0; background:rgba(40,35,30,.45);
   align-items:center; justify-content:center; padding:20px; z-index:50; }

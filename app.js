@@ -111,10 +111,10 @@ async function sendTodayAttendance() {
   const rosterByCard = {};
   roster.forEach(k => { rosterByCard[k.card] = k; });
 
-  // 아직 카드 안 찍은 친구는 '결석'으로 채워 넣는다
+  // 아직 카드 안 찍은 친구는 '결석'으로 채워 넣는다 (비고: 태그 안함)
   roster.forEach(k => {
     if (!att[k.card]) {
-      att[k.card] = { status: '결석', time: '', note: '', name: k.name, grade: k.grade };
+      att[k.card] = { status: '결석', time: '', note: '태그 안함', name: k.name, grade: k.grade };
     }
   });
   store.todayAtt = att;
@@ -242,15 +242,49 @@ function refreshCounts() {
   document.getElementById('absentCount').textContent = absent;
 }
 
+// ===== 학년별 필터 칩 =====
+const GRADE_FILTER_OPTS_ALL = [{ v: 'all', l: '전체' }, { v: 1, l: '1학년' }, { v: 2, l: '2학년' },
+  { v: 3, l: '3학년' }, { v: 4, l: '4학년' }, { v: 5, l: '5학년' }, { v: -2, l: '교사' }];
+const GRADE_FILTER_OPTS_KIDS = GRADE_FILTER_OPTS_ALL.filter(o => o.v !== -2);
+
+function buildGradeFilterRow(elId, options, current, onSelect) {
+  const row = document.getElementById(elId);
+  if (!row) return;
+  row.innerHTML = '';
+  options.forEach(opt => {
+    const el = document.createElement('div');
+    el.className = 'chip' + (opt.v === current ? ' sel' : '');
+    el.textContent = opt.l;
+    el.addEventListener('click', () => onSelect(opt.v));
+    row.appendChild(el);
+  });
+}
+function sortByGradeThenName(a, b) {
+  const ka = a.grade < 0 ? (a.grade === -2 ? 100 : 99) : a.grade;
+  const kb = b.grade < 0 ? (b.grade === -2 ? 100 : 99) : b.grade;
+  if (ka !== kb) return ka - kb;
+  return a.name.localeCompare(b.name, 'ko');
+}
+
 // ===== 출석/결석 친구들 목록 =====
+let listKind = 'present';
+let listGradeFilter = 'all';
 function openNameList(kind) {
+  listKind = kind;
+  listGradeFilter = 'all';
+  document.getElementById('listTitle').textContent = kind === 'present' ? '출석한 친구들' : '결석한 친구들';
+  renderNameList();
+  showScreen('screenList');
+}
+function renderNameList() {
+  buildGradeFilterRow('listGradeFilter', GRADE_FILTER_OPTS_KIDS, listGradeFilter, v => { listGradeFilter = v; renderNameList(); });
   const att = store.todayAtt;
-  const roster = store.roster.filter(k => !k.deleted && k.grade !== -2);
+  let roster = store.roster.filter(k => !k.deleted && k.grade !== -2);
+  if (listGradeFilter !== 'all') roster = roster.filter(k => k.grade === listGradeFilter);
   const names = roster.filter(k => {
     const a = att[k.card];
-    return kind === 'present' ? (a && a.status === '출석') : !(a && a.status === '출석');
+    return listKind === 'present' ? (a && a.status === '출석') : !(a && a.status === '출석');
   }).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-  document.getElementById('listTitle').textContent = kind === 'present' ? '출석한 친구들' : '결석한 친구들';
   const box = document.getElementById('nameList');
   box.innerHTML = '';
   if (!names.length) {
@@ -263,18 +297,16 @@ function openNameList(kind) {
       box.appendChild(row);
     });
   }
-  showScreen('screenList');
 }
 
 // ===== 명단 관리 =====
+let rosterGradeFilter = 'all';
 function renderRosterList() {
+  buildGradeFilterRow('rosterGradeFilter', GRADE_FILTER_OPTS_ALL, rosterGradeFilter, v => { rosterGradeFilter = v; renderRosterList(); });
   const list = document.getElementById('rosterList');
-  const roster = store.roster.filter(k => !k.deleted).sort((a, b) => {
-    const ka = a.grade < 0 ? (a.grade === -2 ? 100 : 99) : a.grade;
-    const kb = b.grade < 0 ? (b.grade === -2 ? 100 : 99) : b.grade;
-    if (ka !== kb) return ka - kb;
-    return a.name.localeCompare(b.name, 'ko');
-  });
+  let roster = store.roster.filter(k => !k.deleted);
+  if (rosterGradeFilter !== 'all') roster = roster.filter(k => k.grade === rosterGradeFilter);
+  roster.sort(sortByGradeThenName);
   list.innerHTML = '';
   if (!roster.length) { list.innerHTML = '<div class="emptyHint">등록된 친구가 없어요</div>'; return; }
   roster.forEach(k => {
@@ -288,15 +320,14 @@ function renderRosterList() {
 }
 
 // ===== 출석·결석 수동 처리 =====
+let manualGradeFilter = 'all';
 function renderManualList() {
+  buildGradeFilterRow('manualGradeFilter', GRADE_FILTER_OPTS_ALL, manualGradeFilter, v => { manualGradeFilter = v; renderManualList(); });
   const list = document.getElementById('manualList');
   const att = store.todayAtt;
-  const roster = store.roster.filter(k => !k.deleted).sort((a, b) => {
-    const ka = a.grade < 0 ? (a.grade === -2 ? 100 : 99) : a.grade;
-    const kb = b.grade < 0 ? (b.grade === -2 ? 100 : 99) : b.grade;
-    if (ka !== kb) return ka - kb;
-    return a.name.localeCompare(b.name, 'ko');
-  });
+  let roster = store.roster.filter(k => !k.deleted);
+  if (manualGradeFilter !== 'all') roster = roster.filter(k => k.grade === manualGradeFilter);
+  roster.sort(sortByGradeThenName);
   list.innerHTML = '';
   if (!roster.length) { list.innerHTML = '<div class="emptyHint">등록된 친구가 없어요</div>'; return; }
   roster.forEach(k => {
