@@ -439,6 +439,12 @@ function init() {
   document.getElementById('manualList').addEventListener('click', onManualClick);
   document.getElementById('miConnect').addEventListener('click', () => { closeModal('modalSettings'); openModal('modalConnect'); });
   document.getElementById('miFont').addEventListener('click', () => { closeModal('modalSettings'); openModal('modalFont'); });
+  document.getElementById('btnManualRefresh').addEventListener('click', async () => {
+    const btn = document.getElementById('btnManualRefresh');
+    btn.disabled = true; btn.textContent = '새로고침 중...';
+    await syncAll().catch(() => {});
+    btn.disabled = false; btn.textContent = '↻ 새로고침';
+  });
 
   document.getElementById('btnConnectClose').addEventListener('click', () => closeModal('modalConnect'));
   document.getElementById('btnSaveCfg').addEventListener('click', async () => {
