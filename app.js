@@ -92,11 +92,12 @@ async function pullAttendanceToday() {
 async function pushAttendance(card, name, grade, status, note) {
   const cfg = store.cfg;
   const row = { date: todayStr(), time: status === '출석' ? nowTimeStr() : '', grade: gradeLabel(grade), name: name, status: status, note: note || '', card: card };
-  if (cfg.url) await apiPost({ token: cfg.token, rows: [row] });
+  // 네트워크 전송 성공 여부와 상관없이, 화면 카운트·목록은 바로 반영한다
   const att = store.todayAtt;
   att[card] = { status: status, time: row.time, note: row.note };
   store.todayAtt = att;
   refreshCounts();
+  if (cfg.url) await apiPost({ token: cfg.token, rows: [row] });
 }
 
 function setSyncStatus(text) { document.getElementById('syncStatus').textContent = text; }
@@ -193,12 +194,13 @@ function playDing() {
 function refreshCounts() {
   const att = store.todayAtt;
   const roster = store.roster.filter(k => !k.deleted && k.grade !== -2);
-  let present = 0, absent = 0;
+  // 아직 출석 체크 안 된 친구는 전부 '결석'으로 잡는다 (출석한 친구 수의 나머지)
+  let present = 0;
   roster.forEach(k => {
     const a = att[k.card];
     if (a && a.status === '출석') present++;
-    else if (a && a.status === '결석') absent++;
   });
+  const absent = roster.length - present;
   document.getElementById('presentCount').textContent = present;
   document.getElementById('absentCount').textContent = absent;
 }
@@ -246,6 +248,42 @@ function renderRosterList() {
     row.addEventListener('click', () => openKidModal(k));
     list.appendChild(row);
   });
+}
+
+// ===== 출석·결석 수동 처리 =====
+function renderManualList() {
+  const list = document.getElementById('manualList');
+  const att = store.todayAtt;
+  const roster = store.roster.filter(k => !k.deleted).sort((a, b) => {
+    const ka = a.grade < 0 ? (a.grade === -2 ? 100 : 99) : a.grade;
+    const kb = b.grade < 0 ? (b.grade === -2 ? 100 : 99) : b.grade;
+    if (ka !== kb) return ka - kb;
+    return a.name.localeCompare(b.name, 'ko');
+  });
+  list.innerHTML = '';
+  if (!roster.length) { list.innerHTML = '<div class="emptyHint">등록된 친구가 없어요</div>'; return; }
+  roster.forEach(k => {
+    const cur = att[k.card] && att[k.card].status;
+    const row = document.createElement('div');
+    row.className = 'rosterRow manual';
+    row.innerHTML =
+      '<span class="grade">' + gradeLabel(k.grade) + '</span><span class="name">' + k.name + '</span>' +
+      '<div class="statusBtns">' +
+        '<button class="statusBtn present' + (cur === '출석' ? ' active' : '') + '" data-card="' + k.card + '">출석</button>' +
+        '<button class="statusBtn absent' + (cur !== '출석' ? ' active' : '') + '" data-card="' + k.card + '">결석</button>' +
+      '</div>';
+    list.appendChild(row);
+  });
+}
+function onManualClick(e) {
+  const btn = e.target.closest('.statusBtn');
+  if (!btn) return;
+  const card = btn.dataset.card;
+  const kid = store.roster.find(k => k.card === card);
+  if (!kid) return;
+  const status = btn.classList.contains('present') ? '출석' : '결석';
+  pushAttendance(card, kid.name, kid.grade, status, '수동 처리').catch(() => {});
+  renderManualList();
 }
 
 // ===== 카드 등록/수정 모달 =====
@@ -396,6 +434,9 @@ function init() {
   // 설정 메뉴
   document.getElementById('btnSettingsClose').addEventListener('click', () => closeModal('modalSettings'));
   document.getElementById('miRoster').addEventListener('click', () => { closeModal('modalSettings'); renderRosterList(); showScreen('screenRoster'); });
+  document.getElementById('miManual').addEventListener('click', () => { closeModal('modalSettings'); renderManualList(); showScreen('screenManual'); });
+  document.getElementById('btnManualClose').addEventListener('click', () => showScreen('screenMain'));
+  document.getElementById('manualList').addEventListener('click', onManualClick);
   document.getElementById('miConnect').addEventListener('click', () => { closeModal('modalSettings'); openModal('modalConnect'); });
   document.getElementById('miFont').addEventListener('click', () => { closeModal('modalSettings'); openModal('modalFont'); });
 

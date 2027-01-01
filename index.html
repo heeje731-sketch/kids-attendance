@@ -46,6 +46,7 @@
       <div class="modalTitle">설정</div>
       <div class="menuList">
         <div class="menuItem" id="miRoster">명단 관리 (수정·삭제)</div>
+        <div class="menuItem" id="miManual">출석·결석 수동 처리</div>
         <div class="menuItem" id="miConnect">구글시트 연결</div>
         <div class="menuItem" id="miFont">글자 크기</div>
       </div>
@@ -89,6 +90,15 @@
     <div class="formArea">
       <button class="btn primary" id="btnAddKid">+ 새 카드 등록</button>
       <div id="rosterList" class="rosterList"></div>
+    </div>
+  </section>
+
+  <!-- ===== 3-1. 출석·결석 수동 처리 화면 ===== -->
+  <section id="screenManual" class="screen">
+    <div class="subTop"><div class="subTitle">출석·결석 수동 처리</div><button class="iconBtn" id="btnManualClose">✕</button></div>
+    <div class="formArea">
+      <div class="hint">이름을 눌러 출석/결석을 직접 바꿀 수 있어요</div>
+      <div id="manualList" class="rosterList"></div>
     </div>
   </section>
 
