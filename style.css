@@ -89,10 +89,10 @@ html,body{margin:0; height:100%; background:var(--cream); color:var(--text);
 .gradeGroupLabel .gradeGroupCount{ font-weight:600; color:var(--sub); }
 .gradeGroupNames{ font-size:15px; font-weight:700; line-height:1.7; word-break:keep-all; }
 
-.nameGrid4{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
-.nameGrid4 .nameCell{ flex:0 0 calc((100% - 18px) / 4); box-sizing:border-box;
-  background:var(--blue); color:var(--blue-d); border-radius:10px; padding:9px 4px;
-  text-align:center; font-weight:800; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nameGrid4{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.nameGrid4 .nameCell{ flex:0 0 calc((100% - 24px) / 4); box-sizing:border-box;
+  background:none; color:var(--text); padding:6px 4px;
+  text-align:center; font-weight:800; font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 .kidChipWrap{ display:flex; flex-wrap:wrap; gap:6px; }
 .kidChip{ flex:0 0 auto; background:var(--blue); color:var(--blue-d); border-radius:999px;
