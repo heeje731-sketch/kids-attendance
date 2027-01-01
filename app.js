@@ -284,7 +284,7 @@ function renderNameList() {
   const names = roster.filter(k => {
     const a = att[k.card];
     return listKind === 'present' ? (a && a.status === '출석') : !(a && a.status === '출석');
-  }).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  }).sort(sortByGradeThenName);
   const box = document.getElementById('nameList');
   box.innerHTML = '';
   if (!names.length) {
