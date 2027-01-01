@@ -1,0 +1,13 @@
+{
+  "name": "아동부 출석체크",
+  "short_name": "아동부 출석",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBF4E6",
+  "theme_color": "#FBF4E6",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "favicon.png", "sizes": "648x648", "type": "image/png" }
+  ]
+}
