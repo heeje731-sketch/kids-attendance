@@ -268,19 +268,15 @@ function sortByGradeThenName(a, b) {
 
 // ===== 출석/결석 친구들 목록 =====
 let listKind = 'present';
-let listGradeFilter = 'all';
 function openNameList(kind) {
   listKind = kind;
-  listGradeFilter = 'all';
   document.getElementById('listTitle').textContent = kind === 'present' ? '출석한 친구들' : '결석한 친구들';
   renderNameList();
   showScreen('screenList');
 }
 function renderNameList() {
-  buildGradeFilterRow('listGradeFilter', GRADE_FILTER_OPTS_KIDS, listGradeFilter, v => { listGradeFilter = v; renderNameList(); });
   const att = store.todayAtt;
-  let roster = store.roster.filter(k => !k.deleted && k.grade !== -2);
-  if (listGradeFilter !== 'all') roster = roster.filter(k => k.grade === listGradeFilter);
+  const roster = store.roster.filter(k => !k.deleted && k.grade !== -2);
   const names = roster.filter(k => {
     const a = att[k.card];
     return listKind === 'present' ? (a && a.status === '출석') : !(a && a.status === '출석');
