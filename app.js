@@ -109,7 +109,14 @@ function showScreen(id) {
   document.getElementById(id).classList.add('active');
   focusScan();
 }
-function focusScan() { try { document.getElementById('scanInput').focus({ preventScroll: true }); } catch (e) {} }
+function focusScan() {
+  // 모달이 열려 있거나, 사용자가 실제 입력칸(텍스트/셀렉트 등)을 쓰고 있으면
+  // 스캔용 히든 입력창으로 포커스를 뺏어오지 않는다.
+  if (document.querySelector('.modal.active')) return;
+  const el = document.activeElement;
+  if (el && el.id !== 'scanInput' && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+  try { document.getElementById('scanInput').focus({ preventScroll: true }); } catch (e) {}
+}
 
 // ===== 카드 스캔 캡처 =====
 let scanBuf = '';
