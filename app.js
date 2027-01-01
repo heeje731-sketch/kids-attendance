@@ -317,6 +317,12 @@ function openVisitorModal() {
   buildVisitorGradeRow();
   document.getElementById('vPhone').value = '';
   document.getElementById('vInviter').value = '';
+  const isSelfEntry = new URLSearchParams(location.search).get('visitor') === '1';
+  document.getElementById('visitorQrBlock').style.display = isSelfEntry ? 'none' : '';
+  if (!isSelfEntry) {
+    document.getElementById('visitorQrImg').src =
+      'https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=' + encodeURIComponent(visitorFormUrl());
+  }
   openModal('modalVisitor');
 }
 async function saveVisitor() {
@@ -340,12 +346,6 @@ function visitorFormUrl() {
   u.search = '?visitor=1';
   u.hash = '';
   return u.toString();
-}
-function openVisitorQr() {
-  const url = visitorFormUrl();
-  document.getElementById('visitorQrImg').src =
-    'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(url);
-  openModal('modalVisitorQR');
 }
 
 // ===== 공유 =====
@@ -391,11 +391,7 @@ function init() {
 
   // 메인 화면
   document.getElementById('btnSettings').addEventListener('click', () => openModal('modalSettings'));
-  document.getElementById('btnHeart').addEventListener('click', () => openModal('modalVisitorChoice'));
-  document.getElementById('btnVisitorChoiceClose').addEventListener('click', () => closeModal('modalVisitorChoice'));
-  document.getElementById('miVisitorQR').addEventListener('click', () => { closeModal('modalVisitorChoice'); openVisitorQr(); });
-  document.getElementById('miVisitorDirect').addEventListener('click', () => { closeModal('modalVisitorChoice'); openVisitorModal(); });
-  document.getElementById('btnVisitorQrClose').addEventListener('click', () => closeModal('modalVisitorQR'));
+  document.getElementById('btnHeart').addEventListener('click', openVisitorModal);
   document.getElementById('btnPresentList').addEventListener('click', () => openNameList('present'));
   document.getElementById('btnAbsentList').addEventListener('click', () => openNameList('absent'));
   document.getElementById('btnAddKidMain').addEventListener('click', () => openKidModal(null));
