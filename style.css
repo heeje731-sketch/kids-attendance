@@ -89,7 +89,7 @@ html,body{margin:0; height:100%; background:var(--cream); color:var(--text);
 .gradeFilterRow .chip.sel{ background:#3d3530; border-color:#3d3530; color:#fff; }
 
 .gradeGroup{ background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
-.gradeGroupLabel{ font-size:13px; font-weight:800; color:var(--blue-d); margin-bottom:6px; }
+.gradeGroupLabel{ font-size:13px; font-weight:800; color:var(--blue-d); margin-bottom:6px; text-align:center; }
 .gradeGroupLabel .gradeGroupCount{ font-weight:600; color:var(--sub); }
 .gradeGroupNames{ font-size:15px; font-weight:700; line-height:1.7; word-break:keep-all; }
 
