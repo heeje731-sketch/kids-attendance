@@ -82,7 +82,7 @@ html,body{margin:0; height:100%; background:var(--cream); color:var(--text);
   margin:4px -2px 0; scrollbar-width:none; -ms-overflow-style:none;
   position:sticky; top:0; z-index:5; background:var(--cream); }
 .gradeFilterRow::-webkit-scrollbar{ display:none; height:0; }
-.gradeFilterRow .chip{ flex:0 0 auto; border:2px solid var(--blue-d); background:var(--blue); border-radius:999px;
+.gradeFilterRow .chip{ flex:0 0 auto; border:2px solid var(--blue-d); background:none; border-radius:999px;
   padding:7px 14px; font-size:13px; font-weight:800; color:var(--blue-d); cursor:pointer; white-space:nowrap;
   line-height:1.4; }
 .gradeFilterRow .chip.sel{ background:#3d3530; border-color:#3d3530; color:#fff; }
