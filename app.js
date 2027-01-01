@@ -4,9 +4,9 @@ const GRADES = [
   { v: 4, l: '4학년' }, { v: 5, l: '5학년' }, { v: 6, l: '6학년' },
   { v: -2, l: '교사' }, { v: -1, l: '해당없음' }
 ];
-const SYNC_MS = 45000;            // 명단/출석 동기화 주기 (30~60초 사이)
-const SCAN_IDLE_MS = 120;         // 리더기 입력 종료로 보는 대기시간
-const WELCOME_MS = 2500;          // 환영 화면 유지 시간
+const SYNC_MS = 45000;
+const SCAN_IDLE_MS = 120;
+const WELCOME_MS = 2500;
 
 function gradeLabel(v) {
   const g = GRADES.find(x => x.v === v);
@@ -70,6 +70,7 @@ async function pullRoster() {
   });
   store.roster = Object.values(byCard);
   renderRosterList();
+  setSyncStatus('시트 동기화 완료');
 }
 
 async function pushRosterItem(item) {
@@ -91,29 +92,33 @@ async function pullAttendanceToday() {
 async function pushAttendance(card, name, grade, status, note) {
   const cfg = store.cfg;
   const row = { date: todayStr(), time: status === '출석' ? nowTimeStr() : '', grade: gradeLabel(grade), name: name, status: status, note: note || '', card: card };
-  await apiPost({ token: cfg.token, rows: [row] });
+  if (cfg.url) await apiPost({ token: cfg.token, rows: [row] });
   const att = store.todayAtt;
   att[card] = { status: status, time: row.time, note: row.note };
   store.todayAtt = att;
   refreshCounts();
 }
 
-// ===== 화면 전환 =====
+function setSyncStatus(text) { document.getElementById('syncStatus').textContent = text; }
+
+// ===== 모달/화면 전환 =====
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  document.getElementById('scanInput').focus();
+  focusScan();
 }
+function focusScan() { try { document.getElementById('scanInput').focus({ preventScroll: true }); } catch (e) {} }
 
-// ===== 카드 스캔 캡처 (HID 키보드 방식 리더기: 포커스만 있으면 어디서든 문자가 들어옴) =====
+// ===== 카드 스캔 캡처 =====
 let scanBuf = '';
 let scanTimer = null;
 function initScanCapture() {
   const input = document.getElementById('scanInput');
-  const keepFocus = () => { try { input.focus({ preventScroll: true }); } catch (e) {} };
-  document.addEventListener('click', keepFocus);
-  setInterval(keepFocus, 1000);
-  keepFocus();
+  document.addEventListener('click', focusScan);
+  setInterval(focusScan, 1000);
+  focusScan();
 
   input.addEventListener('input', () => {
     scanBuf = input.value.trim();
@@ -145,14 +150,23 @@ function handleCardScan(card) {
   pushAttendance(card, kid.name, kid.grade, '출석', '').catch(() => {});
 }
 
-function showWelcome(kind, big, sub) {
+function showWelcome(kind, name, sub) {
   const area = document.getElementById('welcomeArea');
-  area.className = 'welcomeArea ' + kind;
-  area.innerHTML = '<div class="big">' + big + '</div><div class="sub">' + sub + '</div>';
+  const title = document.querySelector('.centerArea .title');
+  const guide = document.getElementById('guideText');
+  area.className = 'centerArea ' + kind;
+  if (kind === 'err') {
+    title.innerHTML = '앗, 모르는 카드예요';
+    guide.textContent = sub;
+  } else {
+    title.innerHTML = name + '!<br>환영해요!';
+    guide.textContent = sub;
+  }
   clearTimeout(showWelcome._t);
   showWelcome._t = setTimeout(() => {
-    area.className = 'welcomeArea';
-    area.innerHTML = '<div class="guide">카드를 찍어주세요</div>';
+    area.className = 'centerArea';
+    title.innerHTML = '아동부 친구들!<br>환영해요!';
+    guide.textContent = '카드를 찍어주세요';
   }, WELCOME_MS);
 }
 
@@ -178,33 +192,35 @@ function refreshCounts() {
     if (a && a.status === '출석') present++;
     else if (a && a.status === '결석') absent++;
   });
-  document.getElementById('presentCount').textContent = '출석 ' + present;
-  document.getElementById('absentCount').textContent = '결석 ' + absent;
-  document.getElementById('dateLabel').textContent = todayStr();
+  document.getElementById('presentCount').textContent = present;
+  document.getElementById('absentCount').textContent = absent;
 }
 
-// ===== 오늘 마감 (스캔 안 한 아이 전부 결석 처리) =====
-async function closeToday() {
-  if (!confirm('오늘 아직 카드를 안 찍은 아이들을 모두 결석 처리할까요?')) return;
-  const roster = store.roster.filter(k => !k.deleted);
+// ===== 출석/결석 친구들 목록 =====
+function openNameList(kind) {
   const att = store.todayAtt;
-  const rows = [];
-  roster.forEach(k => {
-    if (!att[k.card]) {
-      rows.push({ date: todayStr(), time: '', grade: gradeLabel(k.grade), name: k.name, status: '결석', note: '', card: k.card });
-      att[k.card] = { status: '결석', time: '', note: '' };
-    }
-  });
-  store.todayAtt = att;
-  refreshCounts();
-  if (rows.length) {
-    const cfg = store.cfg;
-    await apiPost({ token: cfg.token, rows: rows }).catch(() => {});
+  const roster = store.roster.filter(k => !k.deleted);
+  const names = roster.filter(k => {
+    const a = att[k.card];
+    return kind === 'present' ? (a && a.status === '출석') : !(a && a.status === '출석');
+  }).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  document.getElementById('listTitle').textContent = kind === 'present' ? '출석한 친구들' : '결석한 친구들';
+  const box = document.getElementById('nameList');
+  box.innerHTML = '';
+  if (!names.length) {
+    box.innerHTML = '<div class="emptyHint">아직 없어요</div>';
+  } else {
+    names.forEach(k => {
+      const row = document.createElement('div');
+      row.className = 'rosterRow';
+      row.innerHTML = '<span class="grade">' + gradeLabel(k.grade) + '</span><span class="name">' + k.name + '</span>';
+      box.appendChild(row);
+    });
   }
-  alert('마감 완료: ' + rows.length + '명 결석 처리');
+  showScreen('screenList');
 }
 
-// ===== 명단 관리 화면 =====
+// ===== 명단 관리 =====
 function renderRosterList() {
   const list = document.getElementById('rosterList');
   const roster = store.roster.filter(k => !k.deleted).sort((a, b) => {
@@ -214,6 +230,7 @@ function renderRosterList() {
     return a.name.localeCompare(b.name, 'ko');
   });
   list.innerHTML = '';
+  if (!roster.length) { list.innerHTML = '<div class="emptyHint">등록된 친구가 없어요</div>'; return; }
   roster.forEach(k => {
     const row = document.createElement('div');
     row.className = 'rosterRow';
@@ -240,17 +257,17 @@ function buildGradeRow() {
 }
 function openKidModal(kid) {
   editingCard = kid ? kid.card : null;
-  document.getElementById('kidModalTitle').textContent = kid ? '카드 수정' : '카드 등록';
+  document.getElementById('kidModalTitle').textContent = kid ? '📇 카드 수정' : '📇 카드 등록';
   document.getElementById('kidCard').value = kid ? kid.card : '';
   document.getElementById('kidCard').disabled = !!kid;
   document.getElementById('kidName').value = kid ? kid.name : '';
   document.getElementById('kidGuardian').value = kid ? (kid.guardian || '') : '';
   selectedGrade = kid ? kid.grade : 1;
   buildGradeRow();
-  document.getElementById('kidDelete').style.display = kid ? 'block' : 'none';
-  document.getElementById('modalKid').classList.add('active');
+  document.getElementById('kidDelete').style.display = kid ? 'inline-block' : 'none';
+  openModal('modalKid');
 }
-function closeKidModal() { document.getElementById('modalKid').classList.remove('active'); editingCard = null; }
+function closeKidModal() { closeModal('modalKid'); editingCard = null; }
 
 async function saveKid() {
   const card = document.getElementById('kidCard').value.trim();
@@ -282,38 +299,56 @@ async function deleteKid() {
 }
 
 // ===== 방문자 등록 =====
-async function registerVisitor() {
-  const name = prompt('방문한 친구 이름을 입력해 주세요');
-  if (!name) return;
+function openVisitorModal() {
+  document.getElementById('vName').value = '';
+  document.getElementById('vGrade').value = '-1';
+  document.getElementById('vPhone').value = '';
+  document.getElementById('vInviter').value = '';
+  openModal('modalVisitor');
+}
+async function saveVisitor() {
+  const name = document.getElementById('vName').value.trim();
+  if (!name) { alert('이름을 입력해 주세요'); return; }
+  const grade = parseInt(document.getElementById('vGrade').value, 10);
+  const phone = document.getElementById('vPhone').value.trim();
+  const inviter = document.getElementById('vInviter').value.trim();
   const card = '방문-' + Date.now();
-  const grade = prompt('학년을 입력해 주세요 (예: 3학년, 미취학)', '미취학') || '해당없음';
-  await pushAttendance(card, name, -1, '출석', '방문자').catch(() => {});
-  // 방문자는 화면에만 즉시 반영 (명단에는 넣지 않음, 기존 앱과 동일)
-  const att = store.todayAtt; att[card] = { status: '출석', time: nowTimeStr(), note: '방문자' };
-  store.todayAtt = att;
+  const noteParts = ['방문자'];
+  if (phone) noteParts.push(phone);
+  if (inviter) noteParts.push('전도:' + inviter);
+  closeModal('modalVisitor');
   showWelcome('ok', name + ' (방문)', '환영합니다!');
   playDing();
+  await pushAttendance(card, name, grade, '출석', noteParts.join(' / ')).catch(() => {});
+}
+
+// ===== 공유 =====
+async function shareApp() {
+  const url = location.href;
+  if (navigator.share) {
+    try { await navigator.share({ title: '아동부 출석체크', url }); return; } catch (e) {}
+  }
+  try { await navigator.clipboard.writeText(url); alert('주소를 복사했어요:\n' + url); }
+  catch (e) { prompt('아래 주소를 복사해서 공유해 주세요', url); }
 }
 
 // ===== 화면 유지(Wake Lock) =====
 let wakeLock = null;
 async function requestWakeLock() {
-  try {
-    if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
-  } catch (e) {}
+  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
 }
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') requestWakeLock();
-});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWakeLock(); });
 
-// ===== 초기화 =====
+// ===== 글자 크기 =====
 function applyFontScale() {
   document.documentElement.style.setProperty('--font-scale', store.fontScale === '0' ? '0.85' : (store.fontScale === '2' ? '1.25' : '1'));
   document.getElementById('fontSizeRange').value = store.fontScale;
 }
 
 async function syncAll() {
-  await Promise.all([pullRoster(), pullAttendanceToday()]);
+  setSyncStatus('동기화 중...');
+  try { await Promise.all([pullRoster(), pullAttendanceToday()]); setSyncStatus('시트 동기화 완료'); }
+  catch (e) { setSyncStatus('동기화 실패'); }
 }
 
 function init() {
@@ -326,35 +361,49 @@ function init() {
   const cfg = store.cfg;
   document.getElementById('cfgUrl').value = cfg.url;
   document.getElementById('cfgToken').value = cfg.token;
+  if (!cfg.url) setSyncStatus('구글시트 연결 필요');
 
-  document.getElementById('btnSettings').addEventListener('click', () => showScreen('screenSettings'));
-  document.getElementById('btnSettingsClose').addEventListener('click', () => showScreen('screenMain'));
-  document.getElementById('btnRoster').addEventListener('click', () => { renderRosterList(); showScreen('screenRoster'); });
-  document.getElementById('btnRosterClose').addEventListener('click', () => showScreen('screenMain'));
-  document.getElementById('btnVisitor').addEventListener('click', registerVisitor);
-  document.getElementById('btnClose').addEventListener('click', closeToday);
-  document.getElementById('btnAddKid').addEventListener('click', () => openKidModal(null));
-  document.getElementById('kidCancel').addEventListener('click', closeKidModal);
-  document.getElementById('kidSave').addEventListener('click', saveKid);
-  document.getElementById('kidDelete').addEventListener('click', deleteKid);
+  // 메인 화면
+  document.getElementById('btnSettings').addEventListener('click', () => openModal('modalSettings'));
+  document.getElementById('btnHeart').addEventListener('click', () => { /* 장식용 */ });
+  document.getElementById('btnPresentList').addEventListener('click', () => openNameList('present'));
+  document.getElementById('btnAbsentList').addEventListener('click', () => openNameList('absent'));
+  document.getElementById('btnAddKidMain').addEventListener('click', () => openKidModal(null));
+  document.getElementById('btnShare').addEventListener('click', shareApp);
 
+  // 설정 메뉴
+  document.getElementById('btnSettingsClose').addEventListener('click', () => closeModal('modalSettings'));
+  document.getElementById('miRoster').addEventListener('click', () => { closeModal('modalSettings'); renderRosterList(); showScreen('screenRoster'); });
+  document.getElementById('miConnect').addEventListener('click', () => { closeModal('modalSettings'); openModal('modalConnect'); });
+  document.getElementById('miFont').addEventListener('click', () => { closeModal('modalSettings'); openModal('modalFont'); });
+
+  document.getElementById('btnConnectClose').addEventListener('click', () => closeModal('modalConnect'));
   document.getElementById('btnSaveCfg').addEventListener('click', async () => {
     const url = document.getElementById('cfgUrl').value.trim();
     const token = document.getElementById('cfgToken').value.trim();
     store.cfg = { url, token };
     const status = document.getElementById('cfgStatus');
     status.textContent = '연결 확인 중...';
-    try {
-      await syncAll();
-      status.textContent = '연결 완료! 명단 ' + store.roster.length + '명 받아왔어요.';
-    } catch (e) {
-      status.textContent = '연결 실패: ' + e.message;
-    }
+    try { await syncAll(); status.textContent = '연결 완료! 명단 ' + store.roster.length + '명 받아왔어요.'; }
+    catch (e) { status.textContent = '연결 실패: ' + e.message; }
   });
-  document.getElementById('btnResyncAll').addEventListener('click', () => syncAll());
-  document.getElementById('fontSizeRange').addEventListener('input', e => {
-    store.fontScale = e.target.value; applyFontScale();
-  });
+
+  document.getElementById('btnFontClose').addEventListener('click', () => closeModal('modalFont'));
+  document.getElementById('fontSizeRange').addEventListener('input', e => { store.fontScale = e.target.value; applyFontScale(); });
+
+  // 명단 관리 화면
+  document.getElementById('btnRosterClose').addEventListener('click', () => showScreen('screenMain'));
+  document.getElementById('btnAddKid').addEventListener('click', () => openKidModal(null));
+  document.getElementById('kidCancel').addEventListener('click', closeKidModal);
+  document.getElementById('kidSave').addEventListener('click', saveKid);
+  document.getElementById('kidDelete').addEventListener('click', deleteKid);
+
+  // 출석/결석 목록 화면
+  document.getElementById('btnListClose').addEventListener('click', () => showScreen('screenMain'));
+
+  // 방문자 등록
+  document.getElementById('btnVisitorClose').addEventListener('click', () => closeModal('modalVisitor'));
+  document.getElementById('btnVisitorSave').addEventListener('click', saveVisitor);
 
   showScreen('screenMain');
   if (store.cfg.url) syncAll().catch(() => {});

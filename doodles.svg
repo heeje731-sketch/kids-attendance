@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 866" fill="none">
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+
+    <!-- 왼쪽 위 보라 꽃 -->
+    <g stroke="#B9A6DE" stroke-width="3">
+      <circle cx="120" cy="55" r="16"/>
+      <circle cx="140" cy="40" r="16"/>
+      <circle cx="158" cy="60" r="16"/>
+      <circle cx="140" cy="78" r="16"/>
+      <circle cx="122" cy="60" r="16"/>
+    </g>
+    <path d="M60 95 q10 20 0 36" stroke="#C9B6E8" stroke-width="3"/>
+
+    <!-- 오른쪽 위 노란 별 버스트 + 큰 별(하트 버튼 자리) -->
+    <g stroke="#E8C468" stroke-width="3">
+      <path d="M210 35 L216 55 L236 61 L216 67 L210 87 L204 67 L184 61 L204 55 Z"/>
+      <path d="M320 150 L326 168 L344 174 L326 180 L320 198 L314 180 L296 174 L314 168 Z"/>
+    </g>
+    <path d="M130 90 q6 14 -4 22 q-10 -2 -8 -16 q2 -8 12 -6" stroke="#B9A6DE" stroke-width="3"/>
+
+    <!-- 왼쪽 위 구름 -->
+    <path d="M10 185 q14 -18 30 -4 q14 -14 28 2 q16 -6 20 12 q-10 14 -30 8 q-20 6 -32 -2 q-16 2 -16 -16 Z" stroke="#8FD9C4" stroke-width="3"/>
+
+    <!-- 왼쪽 연두 별 -->
+    <path d="M95 300 L99 312 L111 316 L99 320 L95 332 L91 320 L79 316 L91 312 Z" stroke="#8FD9C4" stroke-width="3"/>
+
+    <!-- 오른쪽 위 구름(꽃모양) -->
+    <path d="M300 230 q16 -16 30 -2 q16 -12 26 4 q14 -4 16 12 q-8 14 -28 8 q-18 8 -30 -2 q-16 4 -14 -20 Z" stroke="#9FCBE8" stroke-width="3"/>
+
+    <!-- 오른쪽 하트 -->
+    <path d="M345 260 q-14 -16 -28 -4 q-10 10 0 22 l28 26 l28 -26 q10 -12 0 -22 q-14 -12 -28 4 Z" stroke="#C9A6D6" stroke-width="3"/>
+
+    <!-- 왼쪽 중단 하트(주황) -->
+    <path d="M25 790 q-10 -12 -20 -2 q-8 8 0 16 l20 19 l20 -19 q8 -8 0 -16 q-10 -10 -20 2 Z" stroke="#E8A87B" stroke-width="3"/>
+
+    <!-- 왼쪽 아래 구름 -->
+    <path d="M5 610 q12 -14 24 -2 q12 -12 22 2 q12 -4 14 10 q-8 12 -24 6 q-16 6 -26 -2 q-14 2 -10 -14 Z" stroke="#8FD9C4" stroke-width="3"/>
+
+    <!-- 왼쪽 아래 별(하늘색) -->
+    <path d="M150 1720 L0 0" stroke="none"/>
+    <path d="M110 845 L114 857 L126 861 L114 865 L110 877 L106 865 L94 861 L106 857 Z" stroke="#9FCBE8" stroke-width="3"/>
+
+    <!-- 오른쪽 아래 별 -->
+    <path d="M360 560 L365 574 L379 579 L365 584 L360 598 L355 584 L341 579 L355 574 Z" stroke="#E8C468" stroke-width="3"/>
+
+    <!-- 오른쪽 아래 꽃(분홍) -->
+    <g stroke="#E8A8C0" stroke-width="3">
+      <circle cx="330" cy="735" r="15"/>
+      <circle cx="349" cy="721" r="15"/>
+      <circle cx="366" cy="740" r="15"/>
+      <circle cx="349" cy="758" r="15"/>
+      <circle cx="332" cy="741" r="15"/>
+    </g>
+
+    <!-- 왼쪽 아래 하트 화살표(보라) -->
+    <path d="M55 430 q-8 -10 -16 -2 q-6 7 0 13 l16 15 l16 -15 q6 -6 0 -13 q-8 -8 -16 2 Z" stroke="#C9A6D6" stroke-width="3"/>
+
+    <!-- 가운데 위 작은 반짝 -->
+    <path d="M250 105 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 l9 -4 Z" stroke="#E8C468" stroke-width="2.5"/>
+
+    <!-- 왼쪽 하단 낙서선 -->
+    <path d="M0 500 q20 20 0 36 q-8 10 4 16" stroke="#E8A8B8" stroke-width="3"/>
+  </g>
+</svg>
