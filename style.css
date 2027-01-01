@@ -88,6 +88,10 @@ html,body{margin:0; height:100%; background:var(--cream); color:var(--text);
 .gradeGroupLabel .gradeGroupCount{ font-weight:600; color:var(--sub); }
 .gradeGroupNames{ font-size:15px; font-weight:700; line-height:1.7; word-break:keep-all; }
 
+.kidChipWrap{ display:flex; flex-wrap:wrap; gap:6px; }
+.kidChip{ flex:0 0 auto; background:var(--blue); color:var(--blue-d); border-radius:999px;
+  padding:7px 12px; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
+
 /* ===== 모달 공통 ===== */
 .modal{ display:none; position:fixed; inset:0; background:rgba(40,35,30,.45);
   align-items:center; justify-content:center; padding:20px; z-index:50; }
