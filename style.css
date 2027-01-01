@@ -1,0 +1,72 @@
+:root{
+  --mint:#E3F6EC; --mint-d:#4CAF7D;
+  --pink:#FBE7EA; --pink-d:#D9546B;
+  --lav:#EFE9FB; --lav-d:#8B7CC7;
+  --peach:#FFF1E2; --peach-d:#D98B3C;
+  --bg:#FAF9FF; --text:#333; --sub:#8A8494; --border:#E6E2F0;
+  --font-scale:1;
+}
+*{box-sizing:border-box;}
+html,body{margin:0; height:100%; background:var(--bg); color:var(--text);
+  font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif; overscroll-behavior:none;}
+
+#scanInput{ position:fixed; top:-200px; left:-200px; opacity:0; }
+
+.screen{ display:none; flex-direction:column; height:100vh; height:100dvh; }
+.screen.active{ display:flex; }
+
+.topbar{ display:flex; align-items:center; gap:12px; padding:14px 18px;
+  background:#fff; border-bottom:1px solid var(--border); }
+.topbar .title{ font-size:18px; font-weight:800; }
+.dateLabel{ font-weight:800; font-size:calc(16px * var(--font-scale)); color:#463C78; }
+.counts{ margin-left:auto; display:flex; gap:8px; }
+.chip{ padding:6px 14px; border-radius:999px; font-weight:700; font-size:calc(13px * var(--font-scale)); }
+.chip.mint{ background:var(--mint); color:var(--mint-d); }
+.chip.pink{ background:var(--pink); color:var(--pink-d); }
+.iconBtn{ border:none; background:var(--lav); color:var(--lav-d); width:38px; height:38px;
+  border-radius:12px; font-size:18px; cursor:pointer; }
+
+.welcomeArea{ flex:1; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; padding:20px; text-align:center; }
+.welcomeArea .guide{ font-size:calc(22px * var(--font-scale)); color:var(--sub); }
+.welcomeArea.ok{ background:radial-gradient(circle at 50% 30%, var(--mint) 0%, var(--bg) 70%); }
+.welcomeArea.dup{ background:radial-gradient(circle at 50% 30%, var(--peach) 0%, var(--bg) 70%); }
+.welcomeArea.err{ background:radial-gradient(circle at 50% 30%, var(--pink) 0%, var(--bg) 70%); }
+.welcomeArea .big{ font-size:calc(46px * var(--font-scale)); font-weight:900; color:#3A3552; }
+.welcomeArea .sub{ font-size:calc(18px * var(--font-scale)); color:var(--sub); font-weight:700; }
+
+.bottomBar{ display:flex; gap:10px; padding:14px 18px; background:#fff; border-top:1px solid var(--border); }
+.btn{ flex:1; border:none; border-radius:12px; padding:14px 0; font-weight:800;
+  font-size:calc(14px * var(--font-scale)); cursor:pointer; }
+.btn.ghost{ background:var(--lav); color:var(--lav-d); }
+.btn.primary{ background:#6B5FAE; color:#fff; }
+.btn.warn{ background:var(--pink); color:var(--pink-d); }
+
+.formArea{ padding:18px; display:flex; flex-direction:column; gap:8px; overflow-y:auto; }
+.formArea label{ font-size:12.5px; color:var(--sub); margin-top:8px; }
+.formArea input[type=text], .formArea input[type=range]{
+  border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; font-size:15px; }
+.hint{ font-size:12px; color:var(--sub); }
+hr{ border:none; border-top:1px dashed var(--border); margin:10px 0; }
+
+.rosterList{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.rosterRow{ display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--border);
+  border-radius:12px; padding:10px 14px; cursor:pointer; }
+.rosterRow .grade{ font-size:12px; font-weight:700; color:var(--lav-d); background:var(--lav);
+  padding:4px 10px; border-radius:999px; }
+.rosterRow .name{ font-weight:700; }
+.rosterRow .guardian{ margin-left:auto; font-size:12px; color:var(--sub); }
+
+.gradeRow{ display:flex; flex-wrap:wrap; gap:8px; }
+.gradeRow .g{ padding:8px 14px; border-radius:10px; background:var(--lav); color:var(--lav-d);
+  font-size:13px; font-weight:700; cursor:pointer; }
+.gradeRow .g.sel{ background:var(--mint); color:var(--mint-d); }
+
+.modal{ display:none; position:fixed; inset:0; background:rgba(40,30,60,.35);
+  align-items:center; justify-content:center; padding:20px; z-index:50; }
+.modal.active{ display:flex; }
+.modalBox{ background:#fff; border-radius:18px; padding:22px; width:100%; max-width:420px;
+  display:flex; flex-direction:column; gap:6px; max-height:90vh; overflow-y:auto; }
+.modalTitle{ font-size:17px; font-weight:800; margin-bottom:6px; }
+.modalBox label{ font-size:12px; color:var(--sub); margin-top:8px; }
+.modalBox input[type=text]{ border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; font-size:15px; }
+.modalBtns{ display:flex; gap:8px; margin-top:16px; }
