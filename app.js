@@ -5,6 +5,7 @@ const GRADES = [
   { v: -2, l: '교사' }, { v: -1, l: '해당없음' }
 ];
 const SYNC_MS = 45000;
+const AUTO_CLOSE_HOUR = 14; // 오후 2시 이후, 카드 안 찍은 친구는 자동으로 '결석' 처리
 const SCAN_IDLE_MS = 120;
 const WELCOME_MS = 2500;
 
@@ -94,10 +95,27 @@ async function pushAttendance(card, name, grade, status, note) {
   const row = { date: todayStr(), time: status === '출석' ? nowTimeStr() : '', grade: gradeLabel(grade), name: name, status: status, note: note || '', card: card };
   // 네트워크 전송 성공 여부와 상관없이, 화면 카운트·목록은 바로 반영한다
   const att = store.todayAtt;
-  att[card] = { status: status, time: row.time, note: row.note };
+  att[card] = { status: status, time: row.time, note: row.note, name: name, grade: grade };
   store.todayAtt = att;
   refreshCounts();
   if (cfg.url) await apiPost({ token: cfg.token, rows: [row] });
+}
+
+// 오늘 로컬에 기록된 출결을 전부 다시 시트로 보낸다 (전송 실패했던 것들 복구용)
+async function pushTodayAll() {
+  const cfg = store.cfg;
+  if (!cfg.url) throw new Error('구글시트 연결이 안 되어 있어요');
+  const att = store.todayAtt;
+  const rows = Object.keys(att).map(card => {
+    const a = att[card];
+    return {
+      date: todayStr(), time: a.time || '',
+      grade: gradeLabel(a.grade), name: a.name || card,
+      status: a.status, note: a.note || '', card: card
+    };
+  });
+  if (!rows.length) return { ok: true, added: 0, updated: 0 };
+  return apiPost({ token: cfg.token, rows: rows });
 }
 
 function setSyncStatus(text) { document.getElementById('syncStatus').textContent = text; }
@@ -406,6 +424,23 @@ function applyFontScale() {
   document.getElementById('fontSizeRange').value = store.fontScale;
 }
 
+// ===== 오후 2시 자동 결석 마감 =====
+async function maybeAutoClose() {
+  const now = new Date();
+  if (now.getHours() < AUTO_CLOSE_HOUR) return;
+  const key = 'autoClosed_' + todayStr();
+  if (localStorage.getItem(key)) return;
+  const att = store.todayAtt;
+  const roster = store.roster.filter(k => !k.deleted && k.grade !== -2);
+  const toClose = roster.filter(k => !(att[k.card] && att[k.card].status === '출석'));
+  if (toClose.length) {
+    for (const k of toClose) {
+      await pushAttendance(k.card, k.name, k.grade, '결석', '자동 마감(오후2시)').catch(() => {});
+    }
+  }
+  localStorage.setItem(key, '1');
+}
+
 async function syncAll() {
   setSyncStatus('동기화 중...');
   try { await Promise.all([pullRoster(), pullAttendanceToday()]); setSyncStatus('시트 동기화 완료'); }
@@ -426,6 +461,12 @@ function init() {
 
   // 메인 화면
   document.getElementById('btnSettings').addEventListener('click', () => openModal('modalSettings'));
+  document.getElementById('btnTopRefresh').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true; btn.style.opacity = '0.5';
+    await syncAll().catch(() => {});
+    btn.disabled = false; btn.style.opacity = '';
+  });
   document.getElementById('btnPresentList').addEventListener('click', () => openNameList('present'));
   document.getElementById('btnAbsentList').addEventListener('click', () => openNameList('absent'));
   document.getElementById('btnAddKidMain').addEventListener('click', () => openKidModal(null));
@@ -439,11 +480,17 @@ function init() {
   document.getElementById('manualList').addEventListener('click', onManualClick);
   document.getElementById('miConnect').addEventListener('click', () => { closeModal('modalSettings'); openModal('modalConnect'); });
   document.getElementById('miFont').addEventListener('click', () => { closeModal('modalSettings'); openModal('modalFont'); });
-  document.getElementById('btnManualRefresh').addEventListener('click', async () => {
-    const btn = document.getElementById('btnManualRefresh');
-    btn.disabled = true; btn.textContent = '새로고침 중...';
-    await syncAll().catch(() => {});
-    btn.disabled = false; btn.textContent = '↻ 새로고침';
+  document.getElementById('miPushToday').addEventListener('click', async () => {
+    closeModal('modalSettings');
+    setSyncStatus('오늘 출결 보내는 중...');
+    try {
+      const r = await pushTodayAll();
+      setSyncStatus('시트 동기화 완료');
+      alert('오늘 출결을 다시 보냈어요.');
+    } catch (e) {
+      setSyncStatus('전송 실패');
+      alert('전송 실패: ' + e.message);
+    }
   });
 
   document.getElementById('btnConnectClose').addEventListener('click', () => closeModal('modalConnect'));
@@ -476,7 +523,9 @@ function init() {
 
   showScreen('screenMain');
   if (store.cfg.url) syncAll().catch(() => {});
+  maybeAutoClose().catch(() => {});
   setInterval(() => { if (store.cfg.url) syncAll().catch(() => {}); }, SYNC_MS);
+  setInterval(() => { maybeAutoClose().catch(() => {}); }, 60000);
 
   // QR로 들어온 방문자 본인 입력 화면
   if (new URLSearchParams(location.search).get('visitor') === '1') {
