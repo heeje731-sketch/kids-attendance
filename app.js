@@ -246,6 +246,7 @@ function refreshCounts() {
 const GRADE_FILTER_OPTS_ALL = [{ v: 'all', l: '전체' }, { v: 1, l: '1학년' }, { v: 2, l: '2학년' },
   { v: 3, l: '3학년' }, { v: 4, l: '4학년' }, { v: 5, l: '5학년' }, { v: -2, l: '교사' }];
 const GRADE_FILTER_OPTS_KIDS = GRADE_FILTER_OPTS_ALL.filter(o => o.v !== -2);
+const GRADE_FILTER_OPTS_NO_ALL = GRADE_FILTER_OPTS_ALL.filter(o => o.v !== 'all');
 
 function buildGradeFilterRow(elId, options, current, onSelect) {
   const row = document.getElementById(elId);
@@ -305,12 +306,12 @@ function renderNameList() {
 }
 
 // ===== 명단 관리 =====
-let rosterGradeFilter = 'all';
+let rosterGradeFilter = 1;
 function renderRosterList() {
-  buildGradeFilterRow('rosterGradeFilter', GRADE_FILTER_OPTS_ALL, rosterGradeFilter, v => { rosterGradeFilter = v; renderRosterList(); });
+  buildGradeFilterRow('rosterGradeFilter', GRADE_FILTER_OPTS_NO_ALL, rosterGradeFilter, v => { rosterGradeFilter = v; renderRosterList(); });
   const list = document.getElementById('rosterList');
   let roster = store.roster.filter(k => !k.deleted);
-  if (rosterGradeFilter !== 'all') roster = roster.filter(k => k.grade === rosterGradeFilter);
+  roster = roster.filter(k => k.grade === rosterGradeFilter);
   roster.sort(sortByGradeThenName);
   list.innerHTML = '';
   if (!roster.length) { list.innerHTML = '<div class="emptyHint">등록된 친구가 없어요</div>'; return; }
