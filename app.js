@@ -315,32 +315,13 @@ function renderRosterList() {
   roster.sort(sortByGradeThenName);
   list.innerHTML = '';
   if (!roster.length) { list.innerHTML = '<div class="emptyHint">등록된 친구가 없어요</div>'; return; }
-  // 학년별로 묶고, 이름(보호자) 칩을 눌러서 수정하는 촘촘한 레이아웃
-  const grouped = {};
   roster.forEach(k => {
-    const g = gradeLabel(k.grade);
-    (grouped[g] = grouped[g] || []).push(k);
-  });
-  GRADE_FILTER_OPTS_ALL.filter(o => o.v !== 'all').forEach(o => {
-    const g = o.l;
-    if (!grouped[g] || !grouped[g].length) return;
-    const group = document.createElement('div');
-    group.className = 'gradeGroup';
-    const label = document.createElement('div');
-    label.className = 'gradeGroupLabel';
-    label.innerHTML = g + ' <span class="gradeGroupCount">(' + grouped[g].length + '명)</span>';
-    group.appendChild(label);
-    const wrap = document.createElement('div');
-    wrap.className = 'kidChipWrap';
-    grouped[g].forEach(k => {
-      const chip = document.createElement('span');
-      chip.className = 'kidChip';
-      chip.textContent = k.name + (k.guardian ? ' (' + k.guardian + ')' : '');
-      chip.addEventListener('click', () => openKidModal(k));
-      wrap.appendChild(chip);
-    });
-    group.appendChild(wrap);
-    list.appendChild(group);
+    const row = document.createElement('div');
+    row.className = 'rosterRow';
+    row.innerHTML = '<span class="grade">' + gradeLabel(k.grade) + '</span><span class="name">' + k.name + '</span>' +
+      (k.guardian ? '<span class="guardian">보호자: ' + k.guardian + '</span>' : '');
+    row.addEventListener('click', () => openKidModal(k));
+    list.appendChild(row);
   });
 }
 
