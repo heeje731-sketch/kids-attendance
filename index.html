@@ -112,6 +112,33 @@
     </div>
   </div>
 
+  <!-- ===== 5-1. 방문자 등록 방법 선택 모달 ===== -->
+  <div id="modalVisitorChoice" class="modal">
+    <div class="modalBox">
+      <div class="modalTitle">❤️ 방문자 등록</div>
+      <div class="hint">어떻게 등록할까요?</div>
+      <div class="menuList">
+        <div class="menuItem" id="miVisitorQR">QR 코드 보여주기 (방문자가 직접 입력)</div>
+        <div class="menuItem" id="miVisitorDirect">직접 입력하기</div>
+      </div>
+      <div class="modalBtnsRight">
+        <button class="linkBtn" id="btnVisitorChoiceClose">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 5-2. 방문자 등록 QR 모달 ===== -->
+  <div id="modalVisitorQR" class="modal">
+    <div class="modalBox">
+      <div class="modalTitle">📷 QR을 찍어주세요</div>
+      <div class="qrWrap"><img id="visitorQrImg" alt="방문자 등록 QR" /></div>
+      <div class="hint">방문자 본인 휴대폰으로 QR을 찍으면<br>등록 폼이 바로 열려요</div>
+      <div class="modalBtnsRight">
+        <button class="linkBtn strong" id="btnVisitorQrClose">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== 6. 방문자 등록 모달 ===== -->
   <div id="modalVisitor" class="modal">
     <div class="modalBox">

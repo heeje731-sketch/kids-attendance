@@ -335,6 +335,19 @@ async function saveVisitor() {
   await pushAttendance(card, name, grade, '출석', noteParts.join(' / ')).catch(() => {});
 }
 
+function visitorFormUrl() {
+  const u = new URL(location.href);
+  u.search = '?visitor=1';
+  u.hash = '';
+  return u.toString();
+}
+function openVisitorQr() {
+  const url = visitorFormUrl();
+  document.getElementById('visitorQrImg').src =
+    'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(url);
+  openModal('modalVisitorQR');
+}
+
 // ===== 공유 =====
 async function shareApp() {
   const url = location.href;
@@ -378,7 +391,11 @@ function init() {
 
   // 메인 화면
   document.getElementById('btnSettings').addEventListener('click', () => openModal('modalSettings'));
-  document.getElementById('btnHeart').addEventListener('click', openVisitorModal);
+  document.getElementById('btnHeart').addEventListener('click', () => openModal('modalVisitorChoice'));
+  document.getElementById('btnVisitorChoiceClose').addEventListener('click', () => closeModal('modalVisitorChoice'));
+  document.getElementById('miVisitorQR').addEventListener('click', () => { closeModal('modalVisitorChoice'); openVisitorQr(); });
+  document.getElementById('miVisitorDirect').addEventListener('click', () => { closeModal('modalVisitorChoice'); openVisitorModal(); });
+  document.getElementById('btnVisitorQrClose').addEventListener('click', () => closeModal('modalVisitorQR'));
   document.getElementById('btnPresentList').addEventListener('click', () => openNameList('present'));
   document.getElementById('btnAbsentList').addEventListener('click', () => openNameList('absent'));
   document.getElementById('btnAddKidMain').addEventListener('click', () => openKidModal(null));
@@ -421,6 +438,11 @@ function init() {
   showScreen('screenMain');
   if (store.cfg.url) syncAll().catch(() => {});
   setInterval(() => { if (store.cfg.url) syncAll().catch(() => {}); }, SYNC_MS);
+
+  // QR로 들어온 방문자 본인 입력 화면
+  if (new URLSearchParams(location.search).get('visitor') === '1') {
+    openVisitorModal();
+  }
 }
 
 document.addEventListener('DOMContentLoaded', init);
