@@ -102,12 +102,24 @@ async function pushAttendance(card, name, grade, status, note, force) {
 }
 
 // 오늘 로컬에 기록된 출결을 전부 다시 시트로 보낸다 (전송 실패했던 것들 복구용)
-async function pushTodayAll() {
+// 오늘 출결을 전부(이미 기록된 것 + 아직 카드 안 찍은 친구는 결석으로 간주) 시트로 보낸다
+async function sendTodayAttendance() {
   const cfg = store.cfg;
   if (!cfg.url) throw new Error('구글시트 연결이 안 되어 있어요');
   const att = store.todayAtt;
+  const roster = store.roster.filter(k => !k.deleted && k.grade !== -2);
   const rosterByCard = {};
-  store.roster.forEach(k => { rosterByCard[k.card] = k; });
+  roster.forEach(k => { rosterByCard[k.card] = k; });
+
+  // 아직 카드 안 찍은 친구는 '결석'으로 채워 넣는다
+  roster.forEach(k => {
+    if (!att[k.card]) {
+      att[k.card] = { status: '결석', time: '', note: '', name: k.name, grade: k.grade };
+    }
+  });
+  store.todayAtt = att;
+  refreshCounts();
+
   const rows = Object.keys(att).map(card => {
     const a = att[card];
     const kid = rosterByCard[card];
@@ -437,14 +449,7 @@ async function maybeAutoClose() {
   if (now.getHours() < AUTO_CLOSE_HOUR) return;
   const key = 'autoClosed_' + todayStr();
   if (localStorage.getItem(key)) return;
-  const att = store.todayAtt;
-  const roster = store.roster.filter(k => !k.deleted && k.grade !== -2);
-  const toClose = roster.filter(k => !(att[k.card] && att[k.card].status === '출석'));
-  if (toClose.length) {
-    for (const k of toClose) {
-      await pushAttendance(k.card, k.name, k.grade, '결석', '자동 마감(오후2시)', true).catch(() => {});
-    }
-  }
+  if (store.cfg.url) await sendTodayAttendance().catch(() => {});
   localStorage.setItem(key, '1');
 }
 
@@ -491,10 +496,10 @@ function init() {
     closeModal('modalSettings');
     setSyncStatus('오늘 출결 보내는 중...');
     try {
-      const r = await pushTodayAll();
+      const r = await sendTodayAttendance();
       setSyncStatus('시트 동기화 완료');
-      if (r.empty) alert('오늘 기록된 출결이 아직 없어요.');
-      else alert('오늘 출결 ' + Object.keys(store.todayAtt).length + '건을 다시 보냈어요. (새로 추가 ' + (r.added || 0) + ', 수정 ' + (r.updated || 0) + ')');
+      if (r.empty) alert('오늘 명단에 보낼 친구가 없어요.');
+      else alert('오늘 출결 ' + Object.keys(store.todayAtt).length + '명을 전송했어요 (카드 안 찍은 친구는 결석으로 처리). 새로 추가 ' + (r.added || 0) + ', 수정 ' + (r.updated || 0));
     } catch (e) {
       setSyncStatus('전송 실패');
       alert('전송 실패: ' + e.message);
