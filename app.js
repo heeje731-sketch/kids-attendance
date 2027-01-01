@@ -199,7 +199,7 @@ function refreshCounts() {
 // ===== 출석/결석 친구들 목록 =====
 function openNameList(kind) {
   const att = store.todayAtt;
-  const roster = store.roster.filter(k => !k.deleted);
+  const roster = store.roster.filter(k => !k.deleted && k.grade !== -2);
   const names = roster.filter(k => {
     const a = att[k.card];
     return kind === 'present' ? (a && a.status === '출석') : !(a && a.status === '출석');
