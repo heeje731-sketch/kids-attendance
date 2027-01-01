@@ -140,13 +140,31 @@ async function sendTodayAttendance() {
 function setSyncStatus(text) { document.getElementById('syncStatus').textContent = text; }
 
 // ===== 모달/화면 전환 =====
-function openModal(id) { document.getElementById(id).classList.add('active'); }
+// 모달/화면을 열 때마다 히스토리를 하나 쌓아서, 네비게이션 바 뒤로가기나
+// 스와이프 뒤로가기 제스처로도 닫히게(= X 버튼과 동일하게) 만든다.
+function pushNav() { history.pushState({ kidsAppNav: true }, ''); }
+function openModal(id) { document.getElementById(id).classList.add('active'); pushNav(); }
 function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   focusScan();
+  if (id !== 'screenMain') pushNav();
 }
+// 뒤로가기/스와이프(popstate)가 발생하면: 열린 모달이 있으면 그것부터 닫고,
+// 없으면 현재 화면을 메인으로. X 버튼 등은 history.back()을 호출해서 여기로 합류시킨다.
+window.addEventListener('popstate', () => {
+  const openModalEl = document.querySelector('.modal.active');
+  if (openModalEl) {
+    closeModal(openModalEl.id);
+    if (openModalEl.id === 'modalKid') editingCard = null;
+    return;
+  }
+  const activeScreen = document.querySelector('.screen.active');
+  if (activeScreen && activeScreen.id !== 'screenMain') {
+    showScreen('screenMain');
+  }
+});
 function focusScan() {
   // 모달이 열려 있거나, 사용자가 실제 입력칸(텍스트/셀렉트 등)을 쓰고 있으면
   // 스캔용 히든 입력창으로 포커스를 뺏어오지 않는다.
@@ -387,7 +405,7 @@ function openKidModal(kid) {
   document.getElementById('kidDelete').style.display = kid ? 'inline-block' : 'none';
   openModal('modalKid');
 }
-function closeKidModal() { closeModal('modalKid'); editingCard = null; }
+function closeKidModal() { history.back(); }
 
 async function saveKid() {
   const card = document.getElementById('kidCard').value.trim();
@@ -455,7 +473,7 @@ async function saveVisitor() {
   const noteParts = ['방문자'];
   if (phone) noteParts.push(phone);
   if (inviter) noteParts.push('전도:' + inviter);
-  closeModal('modalVisitor');
+  history.back();
   showWelcome('ok', name + ' (방문)', '환영합니다!');
   playDing();
   await pushAttendance(card, name, grade, '출석', noteParts.join(' / ')).catch(() => {});
@@ -523,10 +541,10 @@ function init() {
   document.getElementById('btnVisitorMain').addEventListener('click', openVisitorModal);
 
   // 설정 메뉴
-  document.getElementById('btnSettingsClose').addEventListener('click', () => closeModal('modalSettings'));
+  document.getElementById('btnSettingsClose').addEventListener('click', () => history.back());
   document.getElementById('miRoster').addEventListener('click', () => { closeModal('modalSettings'); renderRosterList(); showScreen('screenRoster'); });
   document.getElementById('miManual').addEventListener('click', () => { closeModal('modalSettings'); renderManualList(); showScreen('screenManual'); });
-  document.getElementById('btnManualClose').addEventListener('click', () => showScreen('screenMain'));
+  document.getElementById('btnManualClose').addEventListener('click', () => history.back());
   document.getElementById('manualList').addEventListener('click', onManualClick);
   document.getElementById('miConnect').addEventListener('click', () => { closeModal('modalSettings'); openModal('modalConnect'); });
   document.getElementById('miFont').addEventListener('click', () => { closeModal('modalSettings'); openModal('modalFont'); });
@@ -544,7 +562,7 @@ function init() {
     }
   });
 
-  document.getElementById('btnConnectClose').addEventListener('click', () => closeModal('modalConnect'));
+  document.getElementById('btnConnectClose').addEventListener('click', () => history.back());
   document.getElementById('btnSaveCfg').addEventListener('click', async () => {
     const url = document.getElementById('cfgUrl').value.trim();
     const token = document.getElementById('cfgToken').value.trim();
@@ -555,21 +573,21 @@ function init() {
     catch (e) { status.textContent = '연결 실패: ' + e.message; }
   });
 
-  document.getElementById('btnFontClose').addEventListener('click', () => closeModal('modalFont'));
+  document.getElementById('btnFontClose').addEventListener('click', () => history.back());
   document.getElementById('fontSizeRange').addEventListener('input', e => { store.fontScale = e.target.value; applyFontScale(); });
 
   // 명단 관리 화면
-  document.getElementById('btnRosterClose').addEventListener('click', () => showScreen('screenMain'));
+  document.getElementById('btnRosterClose').addEventListener('click', () => history.back());
   document.getElementById('btnAddKid').addEventListener('click', () => openKidModal(null));
   document.getElementById('kidCancel').addEventListener('click', closeKidModal);
   document.getElementById('kidSave').addEventListener('click', saveKid);
   document.getElementById('kidDelete').addEventListener('click', deleteKid);
 
   // 출석/결석 목록 화면
-  document.getElementById('btnListClose').addEventListener('click', () => showScreen('screenMain'));
+  document.getElementById('btnListClose').addEventListener('click', () => history.back());
 
   // 방문자 등록
-  document.getElementById('btnVisitorClose').addEventListener('click', () => closeModal('modalVisitor'));
+  document.getElementById('btnVisitorClose').addEventListener('click', () => history.back());
   document.getElementById('btnVisitorSave').addEventListener('click', saveVisitor);
 
   showScreen('screenMain');
