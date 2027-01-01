@@ -27,7 +27,6 @@ html,body{margin:0; height:100%; background:var(--cream); color:var(--text);
 .syncStatus{ font-size:calc(13px * var(--font-scale)); color:#8a8178; }
 .topIcons{ display:flex; align-items:center; gap:6px; }
 .iconBtn{ border:none; background:transparent; font-size:22px; cursor:pointer; padding:4px; line-height:1; }
-.iconBtn.heart{ font-size:26px; }
 
 .centerArea{ position:relative; z-index:2; flex:1; display:flex; flex-direction:column; align-items:center;
   justify-content:center; gap:14px; text-align:center; padding:20px; }

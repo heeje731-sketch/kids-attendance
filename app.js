@@ -381,7 +381,6 @@ function init() {
 
   // 메인 화면
   document.getElementById('btnSettings').addEventListener('click', () => openModal('modalSettings'));
-  document.getElementById('btnHeart').addEventListener('click', openVisitorModal);
   document.getElementById('btnPresentList').addEventListener('click', () => openNameList('present'));
   document.getElementById('btnAbsentList').addEventListener('click', () => openNameList('absent'));
   document.getElementById('btnAddKidMain').addEventListener('click', () => openKidModal(null));
