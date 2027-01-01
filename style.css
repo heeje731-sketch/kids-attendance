@@ -25,7 +25,7 @@ html,body{margin:0; height:100%; background:var(--cream); color:var(--text);
 }
 .topRow{ position:relative; z-index:2; display:flex; align-items:flex-start; justify-content:space-between; padding:18px 18px 0; }
 .syncStatus{ font-size:calc(13px * var(--font-scale)); color:#8a8178; }
-.topIcons{ display:flex; align-items:center; gap:6px; }
+.topIcons{ display:flex; flex-direction:column; align-items:center; gap:2px; }
 .iconBtn{ border:none; background:transparent; font-size:22px; cursor:pointer; padding:4px; line-height:1; }
 
 .centerArea{ position:relative; z-index:2; flex:1; display:flex; flex-direction:column; align-items:center;
