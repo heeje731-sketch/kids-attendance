@@ -289,14 +289,23 @@ function renderNameList() {
   box.innerHTML = '';
   if (!names.length) {
     box.innerHTML = '<div class="emptyHint">아직 없어요</div>';
-  } else {
-    names.forEach(k => {
-      const row = document.createElement('div');
-      row.className = 'rosterRow';
-      row.innerHTML = '<span class="grade">' + gradeLabel(k.grade) + '</span><span class="name">' + k.name + '</span>';
-      box.appendChild(row);
-    });
+    return;
   }
+  // 학년별로 묶어서 "1학년  이름 이름 이름" 식으로 한 줄씩 보여준다
+  const grouped = {};
+  names.forEach(k => {
+    const g = gradeLabel(k.grade);
+    (grouped[g] = grouped[g] || []).push(k.name);
+  });
+  GRADE_FILTER_OPTS_KIDS.filter(o => o.v !== 'all').forEach(o => {
+    const g = o.l;
+    if (!grouped[g] || !grouped[g].length) return;
+    const row = document.createElement('div');
+    row.className = 'gradeGroup';
+    row.innerHTML = '<div class="gradeGroupLabel">' + g + ' <span class="gradeGroupCount">(' + grouped[g].length + '명)</span></div>' +
+      '<div class="gradeGroupNames">' + grouped[g].join(' &nbsp; ') + '</div>';
+    box.appendChild(row);
+  });
 }
 
 // ===== 명단 관리 =====
