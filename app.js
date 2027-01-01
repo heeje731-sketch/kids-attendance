@@ -299,9 +299,22 @@ async function deleteKid() {
 }
 
 // ===== 방문자 등록 =====
+let selectedVisitorGrade = -1;
+function buildVisitorGradeRow() {
+  const row = document.getElementById('vGradeRow');
+  row.innerHTML = '';
+  GRADES.filter(g => g.v !== -2).forEach(g => {
+    const el = document.createElement('div');
+    el.className = 'g' + (g.v === selectedVisitorGrade ? ' sel' : '');
+    el.textContent = g.l;
+    el.addEventListener('click', () => { selectedVisitorGrade = g.v; buildVisitorGradeRow(); });
+    row.appendChild(el);
+  });
+}
 function openVisitorModal() {
   document.getElementById('vName').value = '';
-  document.getElementById('vGrade').value = '-1';
+  selectedVisitorGrade = -1;
+  buildVisitorGradeRow();
   document.getElementById('vPhone').value = '';
   document.getElementById('vInviter').value = '';
   openModal('modalVisitor');
@@ -309,7 +322,7 @@ function openVisitorModal() {
 async function saveVisitor() {
   const name = document.getElementById('vName').value.trim();
   if (!name) { alert('이름을 입력해 주세요'); return; }
-  const grade = parseInt(document.getElementById('vGrade').value, 10);
+  const grade = selectedVisitorGrade;
   const phone = document.getElementById('vPhone').value.trim();
   const inviter = document.getElementById('vInviter').value.trim();
   const card = '방문-' + Date.now();
