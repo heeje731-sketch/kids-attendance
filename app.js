@@ -348,16 +348,6 @@ function visitorFormUrl() {
   return u.toString();
 }
 
-// ===== 공유 =====
-async function shareApp() {
-  const url = location.href;
-  if (navigator.share) {
-    try { await navigator.share({ title: '아동부 출석체크', url }); return; } catch (e) {}
-  }
-  try { await navigator.clipboard.writeText(url); alert('주소를 복사했어요:\n' + url); }
-  catch (e) { prompt('아래 주소를 복사해서 공유해 주세요', url); }
-}
-
 // ===== 화면 유지(Wake Lock) =====
 let wakeLock = null;
 async function requestWakeLock() {
@@ -395,7 +385,7 @@ function init() {
   document.getElementById('btnPresentList').addEventListener('click', () => openNameList('present'));
   document.getElementById('btnAbsentList').addEventListener('click', () => openNameList('absent'));
   document.getElementById('btnAddKidMain').addEventListener('click', () => openKidModal(null));
-  document.getElementById('btnShare').addEventListener('click', shareApp);
+  document.getElementById('btnVisitorMain').addEventListener('click', openVisitorModal);
 
   // 설정 메뉴
   document.getElementById('btnSettingsClose').addEventListener('click', () => closeModal('modalSettings'));
