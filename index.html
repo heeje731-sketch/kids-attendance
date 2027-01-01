@@ -89,9 +89,11 @@
   <!-- ===== 3. 명단 관리 화면 ===== -->
   <section id="screenRoster" class="screen">
     <div class="subTop"><div class="subTitle">명단 관리</div><button class="iconBtn" id="btnRosterClose">✕</button></div>
-    <div class="formArea">
+    <div class="rosterHeader">
       <button class="btn primary" id="btnAddKid">+ 새 카드 등록</button>
       <div id="rosterGradeFilter" class="gradeFilterRow"></div>
+    </div>
+    <div class="formArea">
       <div id="rosterList" class="rosterList"></div>
     </div>
   </section>
@@ -99,9 +101,11 @@
   <!-- ===== 3-1. 출석·결석 수동 처리 화면 ===== -->
   <section id="screenManual" class="screen">
     <div class="subTop"><div class="subTitle">출석·결석 수동 처리</div><button class="iconBtn" id="btnManualClose">✕</button></div>
-    <div class="formArea">
+    <div class="rosterHeader">
       <div class="hint">이름을 눌러 출석/결석을 직접 바꿀 수 있어요</div>
       <div id="manualGradeFilter" class="gradeFilterRow"></div>
+    </div>
+    <div class="formArea">
       <div id="manualList" class="rosterList"></div>
     </div>
   </section>
