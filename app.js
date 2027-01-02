@@ -386,7 +386,13 @@ function refreshCounts() {
     if (a && a.status === '출석') present++;
   });
   const absent = roster.length - present;
-  document.getElementById('presentCount').textContent = present;
+  // 방문자(카드번호가 '방문-'로 시작)는 재적·결석에는 안 들어가지만, 출석 인원에는 더해서 보여준다. 예) 31(1)
+  let visitorCount = 0;
+  Object.keys(att).forEach(card => {
+    if (card.indexOf('방문-') === 0 && att[card].status === '출석') visitorCount++;
+  });
+  const presentLabel = visitorCount > 0 ? ((present + visitorCount) + '(' + visitorCount + ')') : present;
+  document.getElementById('presentCount').textContent = presentLabel;
   document.getElementById('absentCount').textContent = absent;
 }
 
@@ -667,10 +673,11 @@ async function loadWeeklyStats() {
     if (!weeks.length) { list.innerHTML = '<div class="weeklyEmpty">아직 기록이 없어요</div>'; return; }
     list.innerHTML = weeks.map(w => {
       const names = (w.absentNames || []).join(', ') || '-';
+      const presentLabel = w.visitors > 0 ? (w.present + '(' + w.visitors + ')') : w.present;
       return '<div class="weeklyRow">'
         + '<div class="weeklyTop">'
         + '<div class="weeklyDate">' + w.date + ' (' + weekdayLabel(w.date) + ')</div>'
-        + '<div class="weeklyCounts"><span class="p">출석 ' + w.present + '</span><span class="a">결석 ' + w.absent + '</span></div>'
+        + '<div class="weeklyCounts"><span class="p">출석 ' + presentLabel + '</span><span class="a">결석 ' + w.absent + '</span></div>'
         + '</div>'
         + '<button class="weeklyDetailBtn">자세히</button>'
         + '<div class="weeklyAbsentNames">결석: ' + names + '</div>'
