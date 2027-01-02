@@ -264,6 +264,9 @@ function showWelcome(kind, name, sub) {
   if (kind === 'err') {
     title.innerHTML = '미등록 카드입니다.';
     guide.textContent = '';
+  } else if (kind === 'dup') {
+    title.innerHTML = name + '는<br>이미 출석했어요!';
+    guide.textContent = '';
   } else {
     title.innerHTML = name + '!<br>환영해요!';
     guide.textContent = sub;
