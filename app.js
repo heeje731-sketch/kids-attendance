@@ -244,7 +244,7 @@ function completeCardRegistration(card) {
 
 function handleCardScan(card) {
   const kid = store.roster.find(k => k.card === card && !k.deleted);
-  if (!kid) { showWelcome('err', '등록되지 않은 카드예요', card); return; }
+  if (!kid) { showWelcome('err', '등록되지 않은 카드예요', card); playErrSound(); return; }
   const att = store.todayAtt;
   if (att[card] && att[card].status === '출석') {
     showWelcome('dup', kid.name + ' (' + gradeLabel(kid.grade) + ')', '이미 출석 처리됐어요');
@@ -316,6 +316,22 @@ function playDing() {
     g.gain.setValueAtTime(0.15, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
     o.start(); o.stop(audioCtx.currentTime + 0.5);
+  } catch (e) {}
+}
+// 미등록 카드 전용 알림음 — 낮은 '부우-' 두 번 (출석 띵동 소리와 확실히 구분)
+function playErrSound() {
+  unlockAudio();
+  try {
+    if (!audioCtx) return;
+    [0, 0.22].forEach(delay => {
+      const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+      o.type = 'square'; o.frequency.value = 220;
+      o.connect(g); g.connect(audioCtx.destination);
+      const t = audioCtx.currentTime + delay;
+      g.gain.setValueAtTime(0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.start(t); o.stop(t + 0.18);
+    });
   } catch (e) {}
 }
 
