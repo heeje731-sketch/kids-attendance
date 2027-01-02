@@ -248,6 +248,7 @@ function handleCardScan(card) {
   const att = store.todayAtt;
   if (att[card] && att[card].status === '출석') {
     showWelcome('dup', kid.name + ' (' + gradeLabel(kid.grade) + ')', '이미 출석 처리됐어요');
+    playDing();
     return;
   }
   showWelcome('ok', kid.name + ' (' + gradeLabel(kid.grade) + ')', '환영합니다!');
