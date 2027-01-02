@@ -93,12 +93,42 @@ async function pullAttendanceToday() {
 async function pushAttendance(card, name, grade, status, note, force) {
   const cfg = store.cfg;
   const row = { date: todayStr(), time: status === '출석' ? nowTimeStr() : '', grade: gradeLabel(grade), name: name, status: status, note: note || '', card: card, force: !!force };
-  // 네트워크 전송 성공 여부와 상관없이, 화면 카운트·목록은 바로 반영한다
+  // 네트워크(와이파이)가 끊겨 있어도, 화면 카운트·목록·중복 체크는 휴대폰에 바로 저장해서 즉시 반영한다.
+  // 시트 전송은 synced:false로 표시해 두고, 나중에 네트워크가 돌아오면 자동으로 재전송한다.
   const att = store.todayAtt;
-  att[card] = { status: status, time: row.time, note: row.note, name: name, grade: grade };
+  att[card] = { status: status, time: row.time, note: row.note, name: name, grade: grade, synced: false };
   store.todayAtt = att;
   refreshCounts();
-  if (cfg.url) await apiPost({ token: cfg.token, rows: [row] });
+  if (!cfg.url) return;
+  await apiPost({ token: cfg.token, rows: [row] });
+  const att2 = store.todayAtt;
+  if (att2[card]) { att2[card].synced = true; store.todayAtt = att2; }
+}
+
+// 와이파이가 끊겨서 시트에 못 보낸 출결을, 연결이 돌아오면 자동으로 다시 보낸다.
+let retryingAttendance = false;
+async function retryPendingAttendance() {
+  const cfg = store.cfg;
+  if (!cfg.url || retryingAttendance) return;
+  const att = store.todayAtt;
+  const pending = Object.keys(att).filter(card => att[card] && att[card].synced === false);
+  if (!pending.length) return;
+  retryingAttendance = true;
+  try {
+    const rows = pending.map(card => {
+      const a = att[card];
+      return { date: todayStr(), time: a.time || '', grade: gradeLabel(a.grade), name: a.name, status: a.status, note: a.note || '', card: card, force: true };
+    });
+    await apiPost({ token: cfg.token, rows: rows });
+    const att2 = store.todayAtt;
+    pending.forEach(card => { if (att2[card]) att2[card].synced = true; });
+    store.todayAtt = att2;
+    setSyncStatus('밀렸던 출결 ' + pending.length + '건 전송 완료');
+  } catch (e) {
+    // 아직도 연결이 안 되면 그대로 두고 다음 기회에 다시 시도
+  } finally {
+    retryingAttendance = false;
+  }
 }
 
 // 오늘 로컬에 기록된 출결을 전부 다시 시트로 보낸다 (전송 실패했던 것들 복구용)
@@ -134,6 +164,9 @@ async function sendTodayAttendance() {
   if (!rows.length) return { ok: true, added: 0, updated: 0, empty: true };
   const r = await apiPost({ token: cfg.token, rows: rows });
   if (!r || r.ok === false) throw new Error((r && r.error) || '알 수 없는 오류');
+  const att3 = store.todayAtt;
+  Object.keys(att3).forEach(card => { att3[card].synced = true; });
+  store.todayAtt = att3;
   return r;
 }
 
@@ -696,6 +729,8 @@ function init() {
   if (store.cfg.url) syncAll().catch(() => {});
   maybeAutoClose().catch(() => {});
   setInterval(() => { if (store.cfg.url) syncAll().catch(() => {}); }, SYNC_MS);
+  setInterval(() => { retryPendingAttendance().catch(() => {}); }, 10000);
+  window.addEventListener('online', () => { retryPendingAttendance().catch(() => {}); });
   setInterval(() => { maybeAutoClose().catch(() => {}); }, 60000);
 
   // QR로 들어온 방문자 본인 입력 화면
