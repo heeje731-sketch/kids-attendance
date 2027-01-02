@@ -195,6 +195,9 @@ function initScanCapture() {
     scanTimer = setTimeout(() => finalizeScan(), SCAN_IDLE_MS);
   });
   input.addEventListener('keydown', e => {
+    // NFC 리더기가 보내는 실제 키 입력이므로, 이걸 '사용자 동작'으로 인정받아 오디오 잠금을 풀어둔다.
+    // (탭 한 번 없이 카드만 찍는 실사용 환경에서는 click 이벤트가 아예 없기 때문)
+    unlockAudio();
     if (e.key === 'Enter') { e.preventDefault(); if (scanTimer) clearTimeout(scanTimer); finalizeScan(); }
   });
 }
