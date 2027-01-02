@@ -242,16 +242,23 @@ function completeCardRegistration(card) {
   openKidModal(null, card, true); // 대기 모달과 같은 흐름이므로 기록을 새로 쌓지 않고 교체
 }
 
+// 환영 문구에는 성을 빼고 이름만 보여준다 (예: 김선화 -> 선화, 김한빛나 -> 빛나)
+function givenNameOnly(name) {
+  if (!name) return name;
+  if (name.length >= 4) return name.slice(2); // 복성(2글자 성)으로 간주
+  if (name.length >= 2) return name.slice(1);
+  return name;
+}
 function handleCardScan(card) {
   const kid = store.roster.find(k => k.card === card && !k.deleted);
   if (!kid) { showWelcome('err', '등록되지 않은 카드예요', card); playErrSound(); return; }
   const att = store.todayAtt;
   if (att[card] && att[card].status === '출석') {
-    showWelcome('dup', kid.name, '이미 출석 처리됐어요');
+    showWelcome('dup', givenNameOnly(kid.name), '이미 출석 처리됐어요');
     playDing();
     return;
   }
-  showWelcome('ok', kid.name, '환영합니다!');
+  showWelcome('ok', givenNameOnly(kid.name), '환영합니다!');
   playDing();
   pushAttendance(card, kid.name, kid.grade, '출석', '').catch(() => {});
 }
