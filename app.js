@@ -247,11 +247,11 @@ function handleCardScan(card) {
   if (!kid) { showWelcome('err', '등록되지 않은 카드예요', card); playErrSound(); return; }
   const att = store.todayAtt;
   if (att[card] && att[card].status === '출석') {
-    showWelcome('dup', kid.name + ' (' + gradeLabel(kid.grade) + ')', '이미 출석 처리됐어요');
+    showWelcome('dup', kid.name, '이미 출석 처리됐어요');
     playDing();
     return;
   }
-  showWelcome('ok', kid.name + ' (' + gradeLabel(kid.grade) + ')', '환영합니다!');
+  showWelcome('ok', kid.name, '환영합니다!');
   playDing();
   pushAttendance(card, kid.name, kid.grade, '출석', '').catch(() => {});
 }
