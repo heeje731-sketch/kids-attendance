@@ -605,10 +605,25 @@ function buildVisitorGradeRow() {
     row.appendChild(el);
   });
 }
+// 연락처가 보호자 것인지 아이 본인 것인지 선택 (기본값: 보호자)
+let selectedContactWho = '보호자';
+function buildVisitorContactWhoRow() {
+  const row = document.getElementById('vContactWhoRow');
+  row.innerHTML = '';
+  ['보호자', '아이'].forEach(who => {
+    const el = document.createElement('div');
+    el.className = 'g' + (who === selectedContactWho ? ' sel' : '');
+    el.textContent = who;
+    el.addEventListener('click', () => { selectedContactWho = who; buildVisitorContactWhoRow(); });
+    row.appendChild(el);
+  });
+}
 function openVisitorModal() {
   document.getElementById('vName').value = '';
   selectedVisitorGrade = -1;
   buildVisitorGradeRow();
+  selectedContactWho = '보호자';
+  buildVisitorContactWhoRow();
   document.getElementById('vPhone').value = '';
   document.getElementById('vInviter').value = '';
   const isSelfEntry = new URLSearchParams(location.search).get('visitor') === '1';
@@ -627,7 +642,7 @@ async function saveVisitor() {
   const inviter = document.getElementById('vInviter').value.trim();
   const card = '방문-' + Date.now();
   const noteParts = ['방문자'];
-  if (phone) noteParts.push(phone);
+  if (phone) noteParts.push('연락처(' + selectedContactWho + '):' + phone);
   if (inviter) noteParts.push('전도:' + inviter);
   history.back();
   showWelcome('ok', name, '환영합니다!');
