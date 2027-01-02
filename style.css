@@ -112,8 +112,11 @@ input, textarea, select, button{ font-family:inherit; }
 .modalTitle{ font-size:23px; font-weight:800; margin-bottom:14px; }
 
 .cardWaitBox{ align-items:center; text-align:center; padding:40px 26px 20px; }
-.cardWaitIcon{ font-size:58px; margin-bottom:10px; animation:cardPulse 1.2s ease-in-out infinite; }
-@keyframes cardPulse{ 0%,100%{ transform:scale(1); opacity:1; } 50%{ transform:scale(1.12); opacity:.7; } }
+.cardWaitIcon{ margin-bottom:10px; }
+.cardWaitIcon .waveDot, .cardWaitIcon .wave1, .cardWaitIcon .wave2{ animation:signalPulse 1.6s ease-in-out infinite; }
+.cardWaitIcon .wave1{ animation-delay:.25s; }
+.cardWaitIcon .wave2{ animation-delay:.5s; }
+@keyframes signalPulse{ 0%{ opacity:.15; } 30%{ opacity:1; } 70%{ opacity:1; } 100%{ opacity:.15; } }
 .cardWaitTitle{ font-size:22px; font-weight:800; margin-bottom:6px; }
 #modalCardWait .hint{ text-align:center; margin-bottom:10px; }
 #modalCardWait .modalBtnsRight{ justify-content:center; width:100%; }

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20270103b">
+<link rel="stylesheet" href="style.css?v=20270103c">
 </head>
 <body>
 
@@ -138,7 +138,15 @@
   <!-- ===== 5. 카드 등록 대기 모달 (카드를 먼저 찍게 함) ===== -->
   <div id="modalCardWait" class="modal">
     <div class="modalBox cardWaitBox">
-      <div class="cardWaitIcon">📇</div>
+      <svg class="cardWaitIcon" width="72" height="72" viewBox="0 0 120 120" fill="none">
+        <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <circle class="waveDot" cx="40" cy="80" r="6" fill="#174B6E" stroke="none"/>
+          <path class="wave1" d="M40 58 q22 0 22 22" stroke="#6FA8D8" stroke-width="6"/>
+          <path class="wave2" d="M40 40 q40 0 40 40" stroke="#C9E4F5" stroke-width="6"/>
+        </g>
+        <path d="M14 34 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" stroke="#E8C468" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M102 90 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 l6 -2.5 Z" stroke="#C9A6D6" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
       <div class="cardWaitTitle">카드를 찍어주세요</div>
       <div class="hint" id="cardWaitHint">카드를 리더기에 대면 자동으로 등록이 시작돼요</div>
       <div class="modalBtnsRight">
