@@ -109,6 +109,13 @@ html,body{margin:0; height:100%; background:var(--cream); color:var(--text);
   display:flex; flex-direction:column; gap:4px; max-height:85vh; overflow-y:auto; }
 .modalTitle{ font-size:19px; font-weight:800; margin-bottom:14px; }
 
+.cardWaitBox{ align-items:center; text-align:center; padding:40px 26px 20px; }
+.cardWaitIcon{ font-size:48px; margin-bottom:10px; animation:cardPulse 1.2s ease-in-out infinite; }
+@keyframes cardPulse{ 0%,100%{ transform:scale(1); opacity:1; } 50%{ transform:scale(1.12); opacity:.7; } }
+.cardWaitTitle{ font-size:18px; font-weight:800; margin-bottom:6px; }
+#modalCardWait .hint{ text-align:center; margin-bottom:10px; }
+#modalCardWait .modalBtnsRight{ justify-content:center; width:100%; }
+
 .menuList{ display:flex; flex-direction:column; }
 .menuItem{ padding:14px 2px; font-size:16px; color:#2a2622; border-bottom:1px solid #F0EAD9; cursor:pointer; }
 .menuItem:last-child{ border-bottom:none; }

@@ -118,7 +118,19 @@
     </div>
   </section>
 
-  <!-- ===== 5. 카드 등록/수정 모달 ===== -->
+  <!-- ===== 5. 카드 등록 대기 모달 (카드를 먼저 찍게 함) ===== -->
+  <div id="modalCardWait" class="modal">
+    <div class="modalBox cardWaitBox">
+      <div class="cardWaitIcon">📇</div>
+      <div class="cardWaitTitle">카드를 찍어주세요</div>
+      <div class="hint" id="cardWaitHint">카드를 리더기에 대면 자동으로 등록이 시작돼요</div>
+      <div class="modalBtnsRight">
+        <button class="linkBtn" id="btnCardWaitCancel">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 5-1. 카드 등록/수정 모달 ===== -->
   <div id="modalKid" class="modal">
     <div class="modalBox">
       <div class="modalTitle" id="kidModalTitle">📇 카드 등록</div>

@@ -158,6 +158,10 @@ window.addEventListener('popstate', () => {
   if (openModalEl) {
     closeModal(openModalEl.id);
     if (openModalEl.id === 'modalKid') editingCard = null;
+    if (openModalEl.id === 'modalCardWait') {
+      awaitingRegisterScan = false;
+      if (registerScanTimer) { clearTimeout(registerScanTimer); registerScanTimer = null; }
+    }
     return;
   }
   const activeScreen = document.querySelector('.screen.active');
@@ -168,7 +172,9 @@ window.addEventListener('popstate', () => {
 function focusScan() {
   // 모달이 열려 있거나, 사용자가 실제 입력칸(텍스트/셀렉트 등)을 쓰고 있으면
   // 스캔용 히든 입력창으로 포커스를 뺏어오지 않는다.
-  if (document.querySelector('.modal.active')) return;
+  // 단, '카드를 찍어주세요' 대기 모달은 예외 — 그 상태에서도 카드 스캔을 받아야 한다.
+  const activeModal = document.querySelector('.modal.active');
+  if (activeModal && activeModal.id !== 'modalCardWait') return;
   const el = document.activeElement;
   if (el && el.id !== 'scanInput' && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
   try { document.getElementById('scanInput').focus({ preventScroll: true }); } catch (e) {}
@@ -197,7 +203,40 @@ function finalizeScan() {
   scanBuf = '';
   document.getElementById('scanInput').value = '';
   if (!card) return;
+  if (awaitingRegisterScan) { completeCardRegistration(card); return; }
   handleCardScan(card);
+}
+
+// ===== 카드 등록: 버튼 누르면 먼저 카드를 찍게 하고, 찍히면 이름 입력창으로 넘어간다 =====
+let awaitingRegisterScan = false;
+let registerScanTimer = null;
+const REGISTER_SCAN_TIMEOUT_MS = 10000;
+function startCardRegistration() {
+  awaitingRegisterScan = true;
+  openModal('modalCardWait');
+  if (registerScanTimer) clearTimeout(registerScanTimer);
+  registerScanTimer = setTimeout(() => {
+    if (!awaitingRegisterScan) return;
+    awaitingRegisterScan = false;
+    history.back(); // 10초 안에 안 찍으면 자동으로 닫고 원래 화면으로
+  }, REGISTER_SCAN_TIMEOUT_MS);
+}
+function cancelCardRegistration() {
+  awaitingRegisterScan = false;
+  if (registerScanTimer) { clearTimeout(registerScanTimer); registerScanTimer = null; }
+  history.back();
+}
+function completeCardRegistration(card) {
+  awaitingRegisterScan = false;
+  if (registerScanTimer) { clearTimeout(registerScanTimer); registerScanTimer = null; }
+  closeModal('modalCardWait'); // 화면만 닫고, 히스토리 깊이는 아래서 그대로 이어간다
+  const existing = store.roster.find(k => k.card === card && !k.deleted);
+  if (existing) {
+    alert('이미 등록된 카드예요: ' + existing.name + ' (' + gradeLabel(existing.grade) + ')');
+    history.replaceState({ kidsAppNav: true }, ''); // 대기 모달 기록을 현재 상태로 교체(깊이 유지)
+    return;
+  }
+  openKidModal(null, card, true); // 대기 모달과 같은 흐름이므로 기록을 새로 쌓지 않고 교체
 }
 
 function handleCardScan(card) {
@@ -393,17 +432,21 @@ function buildGradeRow() {
     row.appendChild(el);
   });
 }
-function openKidModal(kid) {
+function openKidModal(kid, presetCard, replaceNav) {
   editingCard = kid ? kid.card : null;
   document.getElementById('kidModalTitle').textContent = kid ? '📇 카드 수정' : '📇 카드 등록';
-  document.getElementById('kidCard').value = kid ? kid.card : '';
-  document.getElementById('kidCard').disabled = !!kid;
+  document.getElementById('kidCard').value = kid ? kid.card : (presetCard || '');
+  document.getElementById('kidCard').disabled = !!kid || !!presetCard;
   document.getElementById('kidName').value = kid ? kid.name : '';
   document.getElementById('kidGuardian').value = kid ? (kid.guardian || '') : '';
   selectedGrade = kid ? kid.grade : 1;
   buildGradeRow();
   document.getElementById('kidDelete').style.display = kid ? 'inline-block' : 'none';
-  openModal('modalKid');
+  document.getElementById('modalKid').classList.add('active');
+  // 카드 등록 대기 모달 다음 단계로 이어지는 경우엔 히스토리를 새로 쌓지 않고 교체한다
+  // (대기 화면 + 입력 화면을 하나의 흐름으로 취급 → 뒤로가기 한 번으로 전체가 닫힘)
+  if (replaceNav) history.replaceState({ kidsAppNav: true }, ''); else pushNav();
+  if (presetCard) setTimeout(() => { try { document.getElementById('kidName').focus(); } catch (e) {} }, 100);
 }
 function closeKidModal() { history.back(); }
 
@@ -537,7 +580,7 @@ function init() {
   });
   document.getElementById('btnPresentList').addEventListener('click', () => openNameList('present'));
   document.getElementById('btnAbsentList').addEventListener('click', () => openNameList('absent'));
-  document.getElementById('btnAddKidMain').addEventListener('click', () => openKidModal(null));
+  document.getElementById('btnAddKidMain').addEventListener('click', startCardRegistration);
   document.getElementById('btnVisitorMain').addEventListener('click', openVisitorModal);
 
   // 설정 메뉴
@@ -578,7 +621,8 @@ function init() {
 
   // 명단 관리 화면
   document.getElementById('btnRosterClose').addEventListener('click', () => history.back());
-  document.getElementById('btnAddKid').addEventListener('click', () => openKidModal(null));
+  document.getElementById('btnAddKid').addEventListener('click', startCardRegistration);
+  document.getElementById('btnCardWaitCancel').addEventListener('click', cancelCardRegistration);
   document.getElementById('kidCancel').addEventListener('click', closeKidModal);
   document.getElementById('kidSave').addEventListener('click', saveKid);
   document.getElementById('kidDelete').addEventListener('click', deleteKid);
