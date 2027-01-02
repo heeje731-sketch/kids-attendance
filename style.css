@@ -30,9 +30,9 @@ html,body{margin:0; height:100%; background:var(--cream); color:var(--text);
 #btnTopRefresh{ font-size:30px; font-weight:700; }
 
 .centerArea{ position:relative; z-index:2; flex:1; display:flex; flex-direction:column; align-items:center;
-  justify-content:center; gap:14px; text-align:center; padding:20px; }
+  justify-content:center; gap:28px; text-align:center; padding:20px; }
 .centerArea .title{ font-size:calc(38px * var(--font-scale)); font-weight:900; line-height:1.25; color:#221f1c; }
-.centerArea .guide{ font-size:calc(19px * var(--font-scale)); color:#3a332c; font-weight:600; }
+.centerArea .guide{ font-size:calc(19px * var(--font-scale)); color:var(--blue-d); font-weight:700; }
 .centerArea .counts{ font-size:calc(20px * var(--font-scale)); font-weight:700; color:#221f1c; }
 .centerArea.ok .title, .centerArea.dup .title{ color:#1E6B4E; }
 .centerArea.err .title{ color:#9B4A5C; }
