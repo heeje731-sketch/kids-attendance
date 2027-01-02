@@ -649,6 +649,38 @@ async function syncAll() {
   catch (e) { setSyncStatus('동기화 실패'); }
 }
 
+// ===== 매주 출석/결석 현황 =====
+function weekdayLabel(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d.getTime())) return '';
+  return ['일', '월', '화', '수', '목', '금', '토'][d.getDay()] + '요일';
+}
+async function loadWeeklyStats() {
+  const list = document.getElementById('weeklyList');
+  const cfg = store.cfg;
+  if (!cfg.url) { list.innerHTML = '<div class="weeklyEmpty">구글시트 연결이 필요해요</div>'; return; }
+  list.innerHTML = '<div class="weeklyEmpty">불러오는 중...</div>';
+  try {
+    const r = await apiGet({ action: 'weekly', token: cfg.token });
+    if (!r.ok) throw new Error(r.error || '불러오기 실패');
+    const weeks = r.weeks || [];
+    if (!weeks.length) { list.innerHTML = '<div class="weeklyEmpty">아직 기록이 없어요</div>'; return; }
+    list.innerHTML = weeks.map(w => {
+      const names = (w.absentNames || []).join(', ') || '-';
+      return '<div class="weeklyRow">'
+        + '<div class="weeklyTop">'
+        + '<div class="weeklyDate">' + w.date + ' (' + weekdayLabel(w.date) + ')</div>'
+        + '<div class="weeklyCounts"><span class="p">출석 ' + w.present + '</span><span class="a">결석 ' + w.absent + '</span></div>'
+        + '</div>'
+        + '<button class="weeklyDetailBtn">자세히</button>'
+        + '<div class="weeklyAbsentNames">결석: ' + names + '</div>'
+        + '</div>';
+    }).join('');
+  } catch (e) {
+    list.innerHTML = '<div class="weeklyEmpty">불러오기 실패</div>';
+  }
+}
+
 function init() {
   initScanCapture();
   requestWakeLock();
@@ -663,6 +695,16 @@ function init() {
 
   // 메인 화면
   document.getElementById('btnSettings').addEventListener('click', () => openModal('modalSettings'));
+  document.getElementById('btnWeeklyStats').addEventListener('click', () => { openModal('modalWeekly'); loadWeeklyStats(); });
+  document.getElementById('btnWeeklyClose').addEventListener('click', () => history.back());
+  document.getElementById('weeklyList').addEventListener('click', (e) => {
+    const btn = e.target.closest('.weeklyDetailBtn');
+    if (!btn) return;
+    const box = btn.closest('.weeklyRow').querySelector('.weeklyAbsentNames');
+    const opening = !box.classList.contains('show');
+    box.classList.toggle('show', opening);
+    btn.textContent = opening ? '접기' : '자세히';
+  });
   document.getElementById('btnTopRefresh').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     btn.disabled = true; btn.style.opacity = '0.5';

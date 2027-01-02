@@ -28,6 +28,7 @@ html,body{margin:0; height:100%; background:var(--cream); color:var(--text);
 .topIcons{ display:flex; flex-direction:column; align-items:center; gap:2px; }
 .iconBtn{ border:none; background:transparent; font-size:22px; cursor:pointer; padding:4px; line-height:1; }
 #btnTopRefresh{ font-size:30px; font-weight:700; }
+#btnWeeklyStats{ font-size:22px; }
 
 .centerArea{ position:relative; z-index:2; flex:1; display:flex; flex-direction:column; align-items:center;
   justify-content:center; gap:28px; text-align:center; padding:20px; }
@@ -115,6 +116,19 @@ html,body{margin:0; height:100%; background:var(--cream); color:var(--text);
 .cardWaitTitle{ font-size:18px; font-weight:800; margin-bottom:6px; }
 #modalCardWait .hint{ text-align:center; margin-bottom:10px; }
 #modalCardWait .modalBtnsRight{ justify-content:center; width:100%; }
+
+.weeklyList{ display:flex; flex-direction:column; max-height:60vh; overflow-y:auto; }
+.weeklyEmpty{ padding:20px 2px; color:var(--sub); text-align:center; }
+.weeklyRow{ padding:12px 2px; border-bottom:1px solid #F0EAD9; }
+.weeklyRow:last-child{ border-bottom:none; }
+.weeklyTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.weeklyDate{ font-weight:800; font-size:15px; color:#2a2622; }
+.weeklyCounts{ font-size:14px; font-weight:700; }
+.weeklyCounts .p{ color:var(--mint-d); }
+.weeklyCounts .a{ color:var(--pink-d); margin-left:8px; }
+.weeklyDetailBtn{ border:none; background:none; color:var(--blue-d); font-weight:700; font-size:13px; cursor:pointer; padding:4px 2px; }
+.weeklyAbsentNames{ display:none; margin-top:8px; font-size:13px; color:var(--sub); line-height:1.6; }
+.weeklyAbsentNames.show{ display:block; }
 
 .menuList{ display:flex; flex-direction:column; }
 .menuItem{ padding:14px 2px; font-size:16px; color:#2a2622; border-bottom:1px solid #F0EAD9; cursor:pointer; }

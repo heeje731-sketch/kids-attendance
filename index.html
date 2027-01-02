@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#FBF4E6">
-<link rel="stylesheet" href="style.css?v=20270102f">
+<link rel="stylesheet" href="style.css?v=20270102i">
 </head>
 <body>
 
@@ -23,6 +23,7 @@
       <div class="syncStatus" id="syncStatus">시트 동기화 완료</div>
       <div class="topIcons">
         <button class="iconBtn" id="btnSettings">🔧</button>
+        <button class="iconBtn" id="btnWeeklyStats">🤍</button>
         <button class="iconBtn" id="btnTopRefresh">↻</button>
       </div>
     </div>
@@ -54,6 +55,19 @@
       </div>
       <div class="modalBtnsRight">
         <button class="linkBtn" id="btnSettingsClose">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 2-1. 매주 출석/결석 현황 모달 ===== -->
+  <div id="modalWeekly" class="modal">
+    <div class="modalBox">
+      <div class="modalTitle">매주 출석·결석 현황</div>
+      <div class="weeklyList" id="weeklyList">
+        <div class="weeklyEmpty" id="weeklyEmpty">불러오는 중...</div>
+      </div>
+      <div class="modalBtnsRight">
+        <button class="linkBtn" id="btnWeeklyClose">닫기</button>
       </div>
     </div>
   </div>
@@ -165,6 +179,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20270102h"></script>
+  <script src="app.js?v=20270102i"></script>
 </body>
 </html>
