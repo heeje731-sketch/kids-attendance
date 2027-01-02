@@ -258,8 +258,8 @@ function showWelcome(kind, name, sub) {
   const guide = document.getElementById('guideText');
   area.className = 'centerArea ' + kind;
   if (kind === 'err') {
-    title.innerHTML = '앗, 모르는 카드예요';
-    guide.textContent = sub;
+    title.innerHTML = '미등록 카드입니다.';
+    guide.textContent = '';
   } else {
     title.innerHTML = name + '!<br>환영해요!';
     guide.textContent = sub;
