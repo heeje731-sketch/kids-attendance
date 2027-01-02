@@ -689,6 +689,7 @@ async function loadWeeklyStats() {
     if (!weeks.length) { list.innerHTML = '<div class="weeklyEmpty">아직 기록이 없어요</div>'; return; }
     list.innerHTML = weeks.map(w => {
       const names = (w.absentNames || []).join(', ') || '-';
+      const visitorNames = (w.visitorNames || []).join(', ');
       const presentLabel = w.visitors > 0 ? (w.present + '(' + w.visitors + ')') : w.present;
       return '<div class="weeklyRow">'
         + '<div class="weeklyTop">'
@@ -696,7 +697,7 @@ async function loadWeeklyStats() {
         + '<div class="weeklyCounts"><span class="p">출석 ' + presentLabel + '</span><span class="a">결석 ' + w.absent + '</span></div>'
         + '</div>'
         + '<button class="weeklyDetailBtn">자세히</button>'
-        + '<div class="weeklyAbsentNames">결석: ' + names + '</div>'
+        + '<div class="weeklyAbsentNames">결석: ' + names + (visitorNames ? '<br>방문자: ' + visitorNames : '') + '</div>'
         + '</div>';
     }).join('');
   } catch (e) {
