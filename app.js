@@ -436,9 +436,13 @@ function renderNameList() {
     const a = att[k.card];
     return listKind === 'present' ? (a && a.status === '출석') : !(a && a.status === '출석');
   }).sort(sortByGradeThenName);
+  // 출석한 친구들 목록에는 방문자(카드번호가 '방문-'로 시작)도 함께 보여준다.
+  const visitorNames = listKind === 'present'
+    ? Object.keys(att).filter(card => card.indexOf('방문-') === 0 && att[card].status === '출석').map(card => att[card].name)
+    : [];
   const box = document.getElementById('nameList');
   box.innerHTML = '';
-  if (!names.length) {
+  if (!names.length && !visitorNames.length) {
     box.innerHTML = '<div class="emptyHint">아직 없어요</div>';
     return;
   }
@@ -458,6 +462,14 @@ function renderNameList() {
       '<div class="nameGrid4">' + cells + '</div>';
     box.appendChild(row);
   });
+  if (visitorNames.length) {
+    const row = document.createElement('div');
+    row.className = 'gradeGroup';
+    const cells = visitorNames.map(n => '<div class="nameCell">' + n + '</div>').join('');
+    row.innerHTML = '<div class="gradeGroupLabel">방문자 <span class="gradeGroupCount">(' + visitorNames.length + '명)</span></div>' +
+      '<div class="nameGrid4">' + cells + '</div>';
+    box.appendChild(row);
+  }
 }
 
 // ===== 명단 관리 =====
