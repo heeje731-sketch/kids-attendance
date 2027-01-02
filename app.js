@@ -85,7 +85,11 @@ async function pullAttendanceToday() {
   const r = await apiGet({ action: 'attendance', token: cfg.token, date: todayStr() });
   if (!r.ok) return;
   const att = store.todayAtt;
-  (r.rows || []).forEach(row => { att[row.card] = { status: row.status, time: row.time, note: row.note || '' }; });
+  (r.rows || []).forEach(row => {
+    // 이미 이 기기에 이름이 있으면 그대로 두고, 없을 때만(다른 기기에서 찍은 경우) 시트 값으로 채운다.
+    const name = row.name || (att[row.card] && att[row.card].name) || '';
+    att[row.card] = { status: row.status, time: row.time, note: row.note || '', name: name, synced: true };
+  });
   store.todayAtt = att;
   refreshCounts();
 }
