@@ -185,7 +185,7 @@ let scanBuf = '';
 let scanTimer = null;
 function initScanCapture() {
   const input = document.getElementById('scanInput');
-  document.addEventListener('click', focusScan);
+  document.addEventListener('click', () => { focusScan(); unlockAudio(); });
   setInterval(focusScan, 1000);
   focusScan();
 
@@ -272,15 +272,25 @@ function showWelcome(kind, name, sub) {
   }, WELCOME_MS);
 }
 
+// 오디오는 브라우저 자동재생 정책 때문에 화면을 한 번이라도 탭해야 소리가 풀린다.
+// 매번 새로 만들지 않고 하나를 계속 재사용 + 꺼져있으면(suspended) 깨워서 쓴다.
+let audioCtx = null;
+function unlockAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
 function playDing() {
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ctx.createOscillator(); const g = ctx.createGain();
+    unlockAudio();
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
     o.type = 'sine'; o.frequency.value = 880;
-    o.connect(g); g.connect(ctx.destination);
-    g.gain.setValueAtTime(0.15, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-    o.start(); o.stop(ctx.currentTime + 0.5);
+    o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+    o.start(); o.stop(audioCtx.currentTime + 0.5);
   } catch (e) {}
 }
 
