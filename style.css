@@ -10,7 +10,7 @@
 }
 *{box-sizing:border-box;}
 html,body{margin:0; height:100%; background:var(--cream); color:var(--text);
-  font-family:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",sans-serif; overscroll-behavior:none;}
+  font-family:"Gaegu","Apple SD Gothic Neo","Malgun Gothic",sans-serif; overscroll-behavior:none;}
 input, textarea, select, button{ font-family:inherit; }
 
 #scanInput{ position:fixed; top:-200px; left:-200px; opacity:0; }
