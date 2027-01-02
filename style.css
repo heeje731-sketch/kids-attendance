@@ -26,7 +26,7 @@ input, textarea, select, button{ font-family:inherit; }
 }
 .topRow{ position:relative; z-index:2; display:flex; align-items:flex-start; justify-content:space-between; padding:18px 18px 0; }
 .syncStatus{ font-size:calc(16px * var(--font-scale)); color:#8a8178; }
-.topIcons{ display:flex; flex-direction:column; align-items:center; gap:2px; }
+.topIcons{ display:flex; flex-direction:column; align-items:center; gap:14px; }
 .iconBtn{ border:none; background:transparent; font-size:26px; cursor:pointer; padding:4px; line-height:1; }
 #btnTopRefresh{ font-size:36px; font-weight:700; }
 #btnWeeklyStats{ font-size:26px; }
