@@ -5,7 +5,7 @@
   --yellow:#ECD99B; --yellow-d:#8A6A1E;
   --teal:#1FA67A;
   --cream:#FBF4E6;
-  --text:#262220; --sub:#70655E; --border:#E7DCC8;
+  --text:#4A443D; --sub:#70655E; --border:#E7DCC8;
   --font-scale:1;
 }
 *{box-sizing:border-box;}
@@ -33,15 +33,15 @@ input, textarea, select, button{ font-family:inherit; }
 
 .centerArea{ position:relative; z-index:2; flex:1; display:flex; flex-direction:column; align-items:center;
   justify-content:center; gap:28px; text-align:center; padding:20px; }
-.centerArea .title{ font-size:calc(38px * var(--font-scale)); font-weight:900; line-height:1.25; color:#221f1c; }
+.centerArea .title{ font-size:calc(38px * var(--font-scale)); font-weight:900; line-height:1.25; color:#4A443D; }
 .centerArea .guide{ font-size:calc(19px * var(--font-scale)); color:var(--blue-d); font-weight:700; }
-.centerArea .counts{ font-size:calc(20px * var(--font-scale)); font-weight:700; color:#221f1c; }
+.centerArea .counts{ font-size:calc(20px * var(--font-scale)); font-weight:700; color:#4A443D; }
 .centerArea.ok .title, .centerArea.dup .title{ color:#1E6B4E; }
 .centerArea.err .title{ color:#9B4A5C; }
 
 .grid2x2{ position:relative; z-index:2; display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:14px; }
 .gbtn{ border:none; border-radius:16px; padding:22px 10px; font-size:calc(16px * var(--font-scale));
-  font-weight:800; color:#221f1c; cursor:pointer; }
+  font-weight:800; color:#4A443D; cursor:pointer; }
 .gbtn.mint{ background:var(--mint); }
 .gbtn.pink{ background:var(--pink); }
 .gbtn.blue{ background:var(--blue); }
@@ -123,7 +123,7 @@ input, textarea, select, button{ font-family:inherit; }
 .weeklyRow{ padding:12px 2px; border-bottom:1px solid #F0EAD9; }
 .weeklyRow:last-child{ border-bottom:none; }
 .weeklyTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.weeklyDate{ font-weight:800; font-size:15px; color:#2a2622; }
+.weeklyDate{ font-weight:800; font-size:15px; color:#4A443D; }
 .weeklyCounts{ font-size:14px; font-weight:700; }
 .weeklyCounts .p{ color:var(--mint-d); }
 .weeklyCounts .a{ color:var(--pink-d); margin-left:8px; }
@@ -132,13 +132,13 @@ input, textarea, select, button{ font-family:inherit; }
 .weeklyAbsentNames.show{ display:block; }
 
 .menuList{ display:flex; flex-direction:column; }
-.menuItem{ padding:14px 2px; font-size:16px; color:#2a2622; border-bottom:1px solid #F0EAD9; cursor:pointer; }
+.menuItem{ padding:14px 2px; font-size:16px; color:#4A443D; border-bottom:1px solid #F0EAD9; cursor:pointer; }
 .menuItem:last-child{ border-bottom:none; }
 .menuItem:active{ opacity:.6; }
 
 input.underline, select.underline{
   border:none; border-bottom:1.5px solid #D8CFC0; border-radius:0; padding:12px 2px;
-  font-size:16px; background:transparent; color:#221f1c; margin-top:6px;
+  font-size:16px; background:transparent; color:#4A443D; margin-top:6px;
   width:100%; box-sizing:border-box; display:block;
 }
 input.underline:focus, select.underline:focus{ outline:none; border-bottom-color:var(--teal); }
