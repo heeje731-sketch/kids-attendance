@@ -275,15 +275,33 @@ function showWelcome(kind, name, sub) {
 // 오디오는 브라우저 자동재생 정책 때문에 화면을 한 번이라도 탭해야 소리가 풀린다.
 // 매번 새로 만들지 않고 하나를 계속 재사용 + 꺼져있으면(suspended) 깨워서 쓴다.
 let audioCtx = null;
+const dingAudio = new Audio('assets/ding.mp3');
+dingAudio.preload = 'auto';
 function unlockAudio() {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
   } catch (e) {}
+  try {
+    // 모바일 브라우저는 첫 재생이 '사용자 제스처' 중이어야 허용되므로,
+    // 화면을 처음 탭할 때 한 번 재생→즉시 정지해서 이후 자동 재생이 막히지 않게 풀어둔다.
+    if (!dingAudio._unlocked) {
+      dingAudio.muted = true;
+      const p = dingAudio.play();
+      if (p && p.then) p.then(() => { dingAudio.pause(); dingAudio.currentTime = 0; dingAudio.muted = false; }).catch(() => { dingAudio.muted = false; });
+      dingAudio._unlocked = true;
+    }
+  } catch (e) {}
 }
 function playDing() {
+  unlockAudio();
   try {
-    unlockAudio();
+    dingAudio.currentTime = 0;
+    dingAudio.play().catch(() => {});
+    return;
+  } catch (e) {}
+  // 혹시 파일 재생이 실패하면 예전 방식(신호음)으로 대체
+  try {
     if (!audioCtx) return;
     const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
     o.type = 'sine'; o.frequency.value = 880;
