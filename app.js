@@ -626,7 +626,7 @@ async function saveVisitor() {
   if (phone) noteParts.push(phone);
   if (inviter) noteParts.push('전도:' + inviter);
   history.back();
-  showWelcome('ok', name + ' (방문)', '환영합니다!');
+  showWelcome('ok', name, '환영합니다!');
   playDing();
   await pushAttendance(card, name, grade, '출석', noteParts.join(' / ')).catch(() => {});
 }
